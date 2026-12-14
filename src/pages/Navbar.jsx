@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Logo from "../assets/Logo2.png";
 import {
   DropdownMenu,
@@ -9,15 +9,26 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import useAuthStore from "@/store/authStore";
+import { getDashboardPathForRole } from "../Utils/roleRoutes";
+
+const NAV_ITEMS = [
+  { label: "About", hash: "#aboutsection" },
+  { label: "How It Works", hash: "#howitworks" },
+  { label: "Marketplace", hash: "#marketplace" },
+  { label: "Services", hash: "#servicesSection" },
+  { label: "FAQ", hash: "#faq" },
+];
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const currentUser = useAuthStore((s) => s.currentUser);
 
   const [showNavbar, setShowNavbar] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
 
-  // 🔥 Hide Navbar on Scroll Down
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
@@ -35,16 +46,22 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleNavClick = (href) => {
+  const handleSectionClick = (e, hash) => {
+    e.preventDefault();
     setMobileMenuOpen(false);
 
-    if (href.startsWith("#")) {
-      const element = document.querySelector(href);
+    if (location.pathname === "/" || location.pathname === "/herosection") {
+      const element = document.querySelector(hash);
       if (element) {
         element.scrollIntoView({ behavior: "smooth" });
+        return;
       }
     }
+
+    navigate(`/${hash}`);
   };
+
+  const dashboardPath = getDashboardPathForRole(currentUser?.prefs?.role);
 
   return (
     <header
@@ -52,9 +69,8 @@ const Navbar = () => {
         showNavbar ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <nav className="backdrop-blur-md bg-gradient-to-r from-emerald-100/80 to-green-100 border-b border-emerald-200 shadow-sm">
+      <nav className="backdrop-blur-md bg-linear-to-r from-emerald-100/90 to-green-100/90 border-b border-emerald-200 shadow-sm">
         <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
-
           {/* Logo */}
           <Link to="/" className="flex items-center hover:scale-105 transition">
             <img
@@ -65,95 +81,110 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-8 text-[17px] font-medium text-emerald-900">
-            <a
-              href="/"
+          <div className="hidden md:flex items-center gap-6 lg:gap-8 text-[16px] font-medium text-emerald-900">
+            <Link
+              to="/"
               className="hover:text-green-700 transition duration-200"
-              onClick={() => handleNavClick("/")}
+              onClick={() => setMobileMenuOpen(false)}
             >
               Home
-            </a>
-            <a
-              href="#aboutsection"
-              className="hover:text-green-700 transition duration-200"
-              onClick={() => handleNavClick("#aboutsection")}
-            >
-              About
-            </a>
-            <a
-              href="#servicesSection"
-              className="hover:text-green-700 transition duration-200"
-              onClick={() => handleNavClick("#servicesSection")}
-            >
-              Services
-            </a>
+            </Link>
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.hash}
+                href={item.hash}
+                className="hover:text-green-700 transition duration-200"
+                onClick={(e) => handleSectionClick(e, item.hash)}
+              >
+                {item.label}
+              </a>
+            ))}
           </div>
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-4">
-            {/* Login Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            {currentUser ? (
+              <Button
+                onClick={() => navigate(dashboardPath)}
+                className="rounded-full bg-linear-to-r from-green-600 to-emerald-600 px-6 text-white shadow-lg hover:from-green-700 hover:to-emerald-700 transition-all"
+              >
+                Dashboard
+              </Button>
+            ) : (
+              <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      className="
+                        rounded-full 
+                        bg-linear-to-r from-green-600 to-emerald-600 
+                        px-6 
+                        text-white 
+                        shadow-lg 
+                        hover:from-green-700 hover:to-emerald-700
+                        active:scale-95
+                        transition-all
+                      "
+                    >
+                      Login
+                    </Button>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-56 rounded-2xl p-2 shadow-xl border bg-white"
+                  >
+                    <DropdownMenuItem
+                      className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50"
+                      onClick={() => navigate("/login")}
+                    >
+                      🌾 Farmer Login
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem
+                      className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50"
+                      onClick={() => navigate("/login")}
+                    >
+                      🛒 Customer Login
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem
+                      className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50"
+                      onClick={() => navigate("/login")}
+                    >
+                      🩺 Agri-Expert Login
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem
+                      className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50"
+                      onClick={() => navigate("/login")}
+                    >
+                      🛠️ Admin Login
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
                 <Button
+                  onClick={() => navigate("/loginSelection")}
                   className="
-                    rounded-full 
-                    bg-gradient-to-r from-green-600 to-emerald-600 
-                    px-6 
-                    text-white 
-                    shadow-lg 
-                    hover:from-green-700 hover:to-emerald-700
-                    active:scale-95
+                    rounded-full
+                    px-6
+                    border border-green-600
+                    text-green-700
+                    bg-white
+                    hover:bg-green-600 hover:text-white
                     transition-all
                   "
                 >
-                  Login
+                  Register
                 </Button>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent
-                align="end"
-                className="w-56 rounded-2xl p-2 shadow-xl border bg-white"
-              >
-                <DropdownMenuItem
-                  className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50"
-                  onClick={() => navigate("/login")}
-                >
-                  🌾 Farmer Login
-                </DropdownMenuItem>
-
-                <DropdownMenuItem
-                  className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50"
-                  onClick={() => navigate("/login")}
-                >
-                  🛒 Customer Login
-                </DropdownMenuItem>
-
-                <DropdownMenuItem
-                  className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50"
-                  onClick={() => navigate("/login")}
-                >
-                  🩺 Agri-Expert Login
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-              <Button
-              onClick={() => navigate("/register")}
-              className="
-                rounded-full
-                px-6
-                border border-green-600
-                text-green-700
-                bg-white
-                hover:bg-green-500 text-white-500
-                transition-all
-              "
-            >
-              Register
-            </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
           <button
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             className="md:hidden text-emerald-900"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
@@ -164,47 +195,57 @@ const Navbar = () => {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-white border-t border-emerald-200 px-6 py-4 space-y-4 text-emerald-900 font-medium animate-fadeIn">
-            <a
-              href="/"
-              onClick={() => handleNavClick("/")}
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
               className="block hover:text-green-700 transition"
             >
               Home
-            </a>
-            <a
-              href="#aboutsection"
-              onClick={() => handleNavClick("#aboutsection")}
-              className="block hover:text-green-700 transition"
-            >
-              About
-            </a>
-            <a
-              href="#servicesSection"
-              onClick={() => handleNavClick("#servicesSection")}
-              className="block hover:text-green-700 transition"
-            >
-              Services
-            </a>
+            </Link>
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.hash}
+                href={item.hash}
+                onClick={(e) => handleSectionClick(e, item.hash)}
+                className="block hover:text-green-700 transition"
+              >
+                {item.label}
+              </a>
+            ))}
 
-            <Button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate("/login");
-              }}
-              className="w-full rounded-full bg-green-600 hover:bg-green-700 text-white"
-            >
-              Login
-            </Button>
+            {currentUser ? (
+              <Button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  navigate(dashboardPath);
+                }}
+                className="w-full rounded-full bg-green-600 hover:bg-green-700 text-white"
+              >
+                Go to Dashboard
+              </Button>
+            ) : (
+              <>
+                <Button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigate("/login");
+                  }}
+                  className="w-full rounded-full bg-green-600 hover:bg-green-700 text-white"
+                >
+                  Login
+                </Button>
 
-            <Button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate("/register");
-              }}
-              className="w-full rounded-full bg-white border border-green-600 text-green-700 hover:bg-green-50"
-            >
-              Register
-            </Button>
+                <Button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigate("/loginSelection");
+                  }}
+                  className="w-full rounded-full bg-white border border-green-600 text-green-700 hover:bg-green-600 hover:text-white"
+                >
+                  Register
+                </Button>
+              </>
+            )}
           </div>
         )}
       </nav>

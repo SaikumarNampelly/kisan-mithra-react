@@ -3,8 +3,10 @@ import useAuthStore from "../../../../../store/authStore";
 import AppwriteTablesDB from "@/src/Appwrite/TableDB.services";
 import ChatService from "@/src/Appwrite/Chat.Services";
 import appwriteClient from "@/src/Appwrite";
+import toast from "react-hot-toast";
 
 import {
+  APPWRITE_DATABASE_ID,
   APPWRITE_CONVERSATIONS_TABLE_ID,
   APPWRITE_MESSAGES_TABLE_ID,
 } from "@/src/Utils/Appwrite/constants";
@@ -19,22 +21,20 @@ const Chat = ({ otherUserId }) => {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const tablesDB = new AppwriteTablesDB();
-  const chatService = new ChatService(tablesDB);
-
-  /* ----------------------------------
-     1️⃣ INIT CHAT (create / load)
-  ---------------------------------- */
+  /* 1. INIT CHAT (create / load) */
   useEffect(() => {
-    if (!currentUser || !otherUserId) return;
+    if (!currentUser || !otherUserId) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    const tablesDB = new AppwriteTablesDB();
+    const chatService = new ChatService(tablesDB);
 
     async function initChat() {
       try {
-        console.log("Initializing chat...");
-        console.log("currentUser:", currentUser.$id);
-        console.log("otherUserId:", otherUserId);
-
-        // Get or create conversation
+        setLoading(true);
         const conv = await chatService.getOrCreateConversation(
           APPWRITE_CONVERSATIONS_TABLE_ID,
           currentUser.$id,
@@ -45,45 +45,41 @@ const Chat = ({ otherUserId }) => {
           throw new Error("Conversation not found / created");
         }
 
-        setConversation(conv);
-
-        // Fetch existing messages
         const res = await chatService.getMessages(
           APPWRITE_MESSAGES_TABLE_ID,
           conv.$id
         );
 
-        setMessages(res.rows);
+        if (!cancelled) {
+          setConversation(conv);
+          setMessages(res.rows || []);
+        }
       } catch (error) {
         console.error("Chat init failed:", error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     initChat();
+    return () => {
+      cancelled = true;
+    };
   }, [currentUser, otherUserId]);
 
-
-    //  2️⃣ REALTIME SUBSCRIPTION
-
+  /* 2. REALTIME SUBSCRIPTION */
   useEffect(() => {
-    if (!conversation) return;
-
-    console.log("Subscribing to realtime messages...");
+    if (!conversation?.$id || !APPWRITE_DATABASE_ID || !APPWRITE_MESSAGES_TABLE_ID) {
+      return;
+    }
 
     const unsubscribe = appwriteClient.subscribe(
-      `databases.${import.meta.env.VITE_APPWRITE_DATABASE_ID}.tables.${APPWRITE_MESSAGES_TABLE_ID}.rows`,
+      `databases.${APPWRITE_DATABASE_ID}.tables.${APPWRITE_MESSAGES_TABLE_ID}.rows`,
       (event) => {
-        if (
-          event.events.includes("databases.*.tables.*.rows.create") &&
-          event.payload.conversationId === conversation.$id
-        ) {
+        const isCreate = event.events?.some((e) => e.endsWith(".create"));
+        if (isCreate && event.payload?.conversationId === conversation.$id) {
           setMessages((prev) => {
-            // 🚫 prevent duplicates
-            const exists = prev.some(
-              (msg) => msg.$id === event.payload.$id
-            );
+            const exists = prev.some((msg) => msg.$id === event.payload.$id);
             return exists ? prev : [...prev, event.payload];
           });
         }
@@ -91,40 +87,47 @@ const Chat = ({ otherUserId }) => {
     );
 
     return () => {
-      console.log("Unsubscribing from realtime");
-      unsubscribe();
+      if (typeof unsubscribe === "function") {
+        unsubscribe();
+      }
     };
-  }, [conversation]);
+  }, [conversation?.$id]);
 
-  /* ----------------------------------
-     3️⃣ SEND MESSAGE
-  ---------------------------------- */
+  /* 3. SEND MESSAGE */
   const handleSend = async (text) => {
-    if (!text.trim()) return;
+    if (!text.trim() || !conversation?.$id || !currentUser?.$id) return;
 
     try {
-      const msg = await chatService.sendMessage(
-        APPWRITE_MESSAGES_TABLE_ID,
-        {
-          conversationId: conversation.$id,
-          senderId: currentUser.$id,
-          receiverId: otherUserId,
-          message: text,
-        }
-      );
+      const tablesDB = new AppwriteTablesDB();
+      const chatService = new ChatService(tablesDB);
 
-      // Optimistic update
-      setMessages((prev) => [...prev, msg]);
+      const msg = await chatService.sendMessage(APPWRITE_MESSAGES_TABLE_ID, {
+        conversationId: conversation.$id,
+        senderId: currentUser.$id,
+        receiverId: otherUserId,
+        message: text.trim(),
+      });
+
+      setMessages((prev) => {
+        const exists = prev.some((m) => m.$id === msg.$id);
+        return exists ? prev : [...prev, msg];
+      });
     } catch (error) {
       console.error("Send message failed:", error);
+      toast.error("Failed to send message");
     }
   };
 
-  /* ----------------------------------
-     4️⃣ UI GUARDS
-  ---------------------------------- */
   if (!currentUser) {
     return <p className="p-4">Loading user...</p>;
+  }
+
+  if (!otherUserId) {
+    return (
+      <p className="p-4 text-gray-500">
+        Select an appointment to start chatting.
+      </p>
+    );
   }
 
   if (loading) {
@@ -139,15 +142,9 @@ const Chat = ({ otherUserId }) => {
     );
   }
 
-  /* ----------------------------------
-     5️⃣ UI
-  ---------------------------------- */
   return (
-    <div className="flex flex-col h-125 border rounded-lg bg-white">
-      <ChatWindow
-        messages={messages}
-        currentUserId={currentUser.$id}
-      />
+    <div className="flex flex-col h-96 sm:h-125 border rounded-lg bg-white">
+      <ChatWindow messages={messages} currentUserId={currentUser.$id} />
       <MessageInput onSend={handleSend} />
     </div>
   );

@@ -1,14 +1,13 @@
 import { Account, ID } from "appwrite";
 import appwriteClient from ".";
-import toast from "react-hot-toast";
 
 class AppwriteAccount {
   constructor() {
     this.account = new Account(appwriteClient);
   }
 
-  // ✅ Create account
-  async createAppwriteAccount(email, password, fullname, role) {
+  // Create account, log in to set role prefs (keeping session active for profile setup if needed)
+  async createAppwriteAccount(email, password, fullname, role, keepSession = false) {
     try {
       const result = await this.account.create({
         userId: ID.unique(),
@@ -17,12 +16,20 @@ class AppwriteAccount {
         name: fullname,
       });
 
-      // login once to store role in prefs
+      // Clear any stale existing session before creating a new one
+      try {
+        await this.account.deleteSession({ sessionId: "current" });
+      } catch {
+        // Ignore if no active session exists
+      }
+
+      // Login once to store role in prefs
       await this.account.createEmailPasswordSession({ email, password });
       await this.account.updatePrefs({ role });
 
-      // optional logout after signup
-      await this.account.deleteSession({ sessionId: "current" });
+      if (!keepSession) {
+        await this.account.deleteSession({ sessionId: "current" });
+      }
 
       return result;
     } catch (error) {
@@ -31,40 +38,41 @@ class AppwriteAccount {
     }
   }
 
-  // ✅ Get current logged-in user
+  // Get current logged-in user
   async getAppwriteUser() {
     try {
       return await this.account.get();
     } catch (error) {
       console.error("User Session not found!", error);
-      throw error; // 🔥 critical
+      throw error;
     }
   }
 
-  // ✅ Login
-async createAppwriteEmailPasswordSession(email, password) {
-  try {
-    // 🔥 delete existing session first
+  // Login
+  async createAppwriteEmailPasswordSession(email, password) {
     try {
-      await this.account.deleteSession("current");
-    } catch (e) {
-      // ignore if no session exists
+      try {
+        await this.account.deleteSession({ sessionId: "current" });
+      } catch {
+        // Ignore if no session exists
+      }
+
+      return await this.account.createEmailPasswordSession({ email, password });
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
-
-    return await this.account.createEmailPasswordSession(email, password);
-
-  } catch (error) {
-    console.error(error);
-    throw error;
   }
-}
-async createPasswordRecovery(email, redirectUrl) {
-  return await this.account.createRecovery(email, redirectUrl);
-}
-async updatePasswordRecovery(userId, secret, password) {
-  return await this.account.updateRecovery(userId, secret, password);
-}
-  // ✅ Logout
+
+  async createPasswordRecovery(email, redirectUrl) {
+    return await this.account.createRecovery({ email, url: redirectUrl });
+  }
+
+  async updatePasswordRecovery(userId, secret, password) {
+    return await this.account.updateRecovery({ userId, secret, password });
+  }
+
+  // Logout
   async logout() {
     try {
       return await this.account.deleteSession({

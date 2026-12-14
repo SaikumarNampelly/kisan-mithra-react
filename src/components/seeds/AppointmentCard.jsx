@@ -4,15 +4,13 @@ import AppwriteStorage from "@/src/Appwrite/Storage.Services";
 import {
   APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID,
   APPWRITE_APPOINTMENTS_TABLE_ID,
+  functionId,
 } from "@/src/Utils/Appwrite/constants.js";
 import toast from "react-hot-toast";
 import AppwriteTablesDB from "@/src/Appwrite/TableDB.services";
-import { Functions } from "appwrite";
-import client from "@/src/Appwrite/index.js";
+import { functions } from "@/src/Appwrite/index.js";
 
-const APPWRITE_VOICE_FUNCTION_ID = "69a54d3f003bea0b03d4"; // ✅ Correct Function ID
-
-const AppointmentCard = ({ doctorId, onClose }) => {
+const AppointmentCard = ({ doctorId, doctorName = "", onClose }) => {
   const currentUser = useAuthStore((state) => state.currentUser);
 
   const [issue, setIssue] = useState("");
@@ -27,27 +25,30 @@ const AppointmentCard = ({ doctorId, onClose }) => {
   const audioChunks = useRef([]);
 
   const appwriteTablesDB = new AppwriteTablesDB();
-  const functions = new Functions(client);
+  const today = new Date().toISOString().split("T")[0];
 
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
 
-      mediaRecorderRef.current = new MediaRecorder(stream);
-
-      mediaRecorderRef.current.ondataavailable = (event) => {
-        audioChunks.current.push(event.data);
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunks.current.push(event.data);
+        }
       };
 
-      mediaRecorderRef.current.onstop = async () => {
-        const blob = new Blob(audioChunks.current, { type: "audio/wav" });
+      recorder.onstop = async () => {
+        const mimeType = recorder.mimeType || "audio/webm";
+        const blob = new Blob(audioChunks.current, { type: mimeType });
         audioChunks.current = [];
         setAudioBlob(blob);
 
         await convertVoiceToText(blob);
       };
 
-      mediaRecorderRef.current.start();
+      recorder.start();
       setRecording(true);
     } catch {
       toast.error("Microphone permission denied ❌");
@@ -55,38 +56,45 @@ const AppointmentCard = ({ doctorId, onClose }) => {
   };
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
       mediaRecorderRef.current.stop();
-      // Stop all tracks to release the microphone
-      mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
+      mediaRecorderRef.current.stream
+        .getTracks()
+        .forEach((track) => track.stop());
     }
     setRecording(false);
   };
 
   const convertVoiceToText = async (blob) => {
+    if (!functionId) {
+      toast("Voice recorded. Please describe your issue in text if needed.");
+      return;
+    }
+
     try {
       setConverting(true);
 
-      const base64String = await new Promise((resolve) => {
+      const base64String = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.readAsDataURL(blob);
         reader.onloadend = () => {
-          resolve(reader.result.split(",")[1]);
+          const result = reader.result;
+          resolve(typeof result === "string" ? result.split(",")[1] : "");
         };
+        reader.onerror = reject;
       });
 
-      const execution = await functions.createExecution(
-        APPWRITE_VOICE_FUNCTION_ID,
-        JSON.stringify({ audioBase64: base64String }),
-        false // ✅ Set async to false to wait for the response
-      );
-
-      console.log("Execution object:", execution);
-      console.log("Execution status:", execution.status);
-      console.log("Raw responseBody:", execution.responseBody);
+      const execution = await functions.createExecution({
+        functionId,
+        body: JSON.stringify({ audioBase64: base64String }),
+        async: false,
+      });
 
       if (!execution.responseBody) {
-        toast.error("Empty response from function ❌");
+        toast.error("Voice transcription unavailable; you can type your issue directly.");
         return;
       }
 
@@ -100,14 +108,14 @@ const AppointmentCard = ({ doctorId, onClose }) => {
       }
     } catch (err) {
       console.error(err);
-      toast.error("AI service error ❌");
+      toast.error("AI transcription unavailable right now");
     } finally {
       setConverting(false);
     }
   };
 
   const handleImageChange = (e) => {
-    setImages(Array.from(e.target.files));
+    setImages(Array.from(e.target.files || []));
   };
 
   const handleSubmit = async (e) => {
@@ -115,6 +123,11 @@ const AppointmentCard = ({ doctorId, onClose }) => {
 
     if (!issue.trim()) {
       toast.error("Please describe the issue ❌");
+      return;
+    }
+
+    if (!currentUser?.$id) {
+      toast.error("Please log in to book an appointment");
       return;
     }
 
@@ -133,7 +146,10 @@ const AppointmentCard = ({ doctorId, onClose }) => {
       }
 
       if (audioBlob) {
-        const audioFile = new File([audioBlob], "voice.wav");
+        const ext = audioBlob.type?.includes("wav") ? "wav" : "webm";
+        const audioFile = new File([audioBlob], `voice.${ext}`, {
+          type: audioBlob.type || "audio/webm",
+        });
         const uploaded = await AppwriteStorage.uploadFile(
           APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID,
           audioFile
@@ -145,7 +161,8 @@ const AppointmentCard = ({ doctorId, onClose }) => {
         farmerId: currentUser.$id,
         farmerName: currentUser.name,
         doctorId,
-        issue,
+        doctorName: doctorName || "",
+        issue: issue.trim(),
         appointmentDate,
         imageIds,
         audioId,
@@ -156,15 +173,17 @@ const AppointmentCard = ({ doctorId, onClose }) => {
       onClose();
     } catch (err) {
       console.error(err);
-      toast.error("Submission failed ❌");
+      toast.error(err?.message || "Submission failed ❌");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="mt-10 max-w-2xl mx-auto p-6 bg-white rounded-xl shadow">
-      <h2 className="text-2xl font-semibold mb-6">Book Doctor Appointment</h2>
+    <div className="max-w-2xl mx-auto p-4 sm:p-6 bg-white rounded-xl">
+      <h2 className="text-2xl font-semibold mb-6">
+        Book Doctor Appointment{doctorName ? ` — ${doctorName}` : ""}
+      </h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <textarea
@@ -172,15 +191,16 @@ const AppointmentCard = ({ doctorId, onClose }) => {
           onChange={(e) => setIssue(e.target.value)}
           rows={4}
           placeholder="Describe crop issue..."
-          className="w-full border p-2 rounded"
+          className="w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
 
         <input
           type="date"
+          min={today}
           value={appointmentDate}
           onChange={(e) => setAppointmentDate(e.target.value)}
           required
-          className="w-full border p-2 rounded"
+          className="w-full border p-2.5 rounded-lg"
         />
 
         <input
@@ -188,7 +208,7 @@ const AppointmentCard = ({ doctorId, onClose }) => {
           multiple
           accept="image/*"
           onChange={handleImageChange}
-          className="w-full border p-2 rounded"
+          className="w-full border p-2 rounded-lg"
         />
 
         <div className="flex flex-col gap-2">
@@ -196,7 +216,7 @@ const AppointmentCard = ({ doctorId, onClose }) => {
             <button
               type="button"
               onClick={startRecording}
-              className="bg-blue-600 text-white py-2 rounded"
+              className="bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition"
             >
               🎤 Start Recording
             </button>
@@ -204,7 +224,7 @@ const AppointmentCard = ({ doctorId, onClose }) => {
             <button
               type="button"
               onClick={stopRecording}
-              className="bg-red-600 text-white py-2 rounded"
+              className="bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition"
             >
               ⏹ Stop Recording
             </button>
@@ -217,8 +237,9 @@ const AppointmentCard = ({ doctorId, onClose }) => {
 
         <div className="flex gap-3">
           <button
+            type="submit"
             disabled={loading || converting}
-            className="flex-1 bg-emerald-600 text-white py-3 rounded"
+            className="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white py-3 rounded-lg font-medium transition"
           >
             {loading ? "Submitting..." : "Confirm Booking"}
           </button>
@@ -226,7 +247,7 @@ const AppointmentCard = ({ doctorId, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 border rounded py-3"
+            className="flex-1 border rounded-lg py-3 hover:bg-gray-50 transition"
           >
             Cancel
           </button>

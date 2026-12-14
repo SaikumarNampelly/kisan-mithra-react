@@ -16,21 +16,23 @@ const Overview = () => {
     totalUsers: 0,
     farmers: 0,
     experts: 0,
+    customers: 0,
     appointments: 0,
   });
-
-  const appwriteTablesDB = new AppwriteTablesDB();
 
   const [recentActivity, setRecentActivity] = useState([]);
 
   useEffect(() => {
+    let cancelled = false;
+    const appwriteTablesDB = new AppwriteTablesDB();
+
     async function fetchOverviewData() {
       try {
-        // ✅ Fetch counts in parallel (FAST)
         const [
           usersRes,
           farmersRes,
           expertsRes,
+          customersRes,
           appointmentsRes,
           recentAppointmentsRes,
         ] = await Promise.all([
@@ -41,6 +43,9 @@ const Overview = () => {
           appwriteTablesDB.listRows(APPWRITE_USERPROFILES_TABLE_ID, [
             Query.equal("role", "AGRI_EXPERT"),
           ]),
+          appwriteTablesDB.listRows(APPWRITE_USERPROFILES_TABLE_ID, [
+            Query.equal("role", "CUSTOMER"),
+          ]),
           appwriteTablesDB.listRows(APPWRITE_APPOINTMENTS_TABLE_ID),
           appwriteTablesDB.listRows(APPWRITE_APPOINTMENTS_TABLE_ID, [
             Query.orderDesc("$createdAt"),
@@ -48,85 +53,82 @@ const Overview = () => {
           ]),
         ]);
 
-        setStats({
-          totalUsers: usersRes.total,
-          farmers: farmersRes.total,
-          experts: expertsRes.total,
-          appointments: appointmentsRes.total,
-        });
+        if (!cancelled) {
+          setStats({
+            totalUsers: usersRes.total,
+            farmers: farmersRes.total,
+            experts: expertsRes.total,
+            customers: customersRes.total,
+            appointments: appointmentsRes.total,
+          });
 
-        setRecentActivity(recentAppointmentsRes.rows);
+          setRecentActivity(recentAppointmentsRes.rows || []);
+        }
       } catch (error) {
         console.error("Failed to load overview data", error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     fetchOverviewData();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (loading) {
     return (
-       <div className="p-6 space-y-8">
-      {/* Page Title */}
-      <Skeleton className="h-8 w-56 mx-auto" />
+      <div className="p-6 space-y-8">
+        <Skeleton className="h-8 w-56 mx-auto" />
 
-      {/* Overview Header */}
-      <div className="space-y-2">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-4 w-56" />
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="bg-white rounded-xl border shadow-sm p-6 space-y-3"
-          >
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-8 w-16" />
-          </div>
-        ))}
-      </div>
-
-      {/* Bottom Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Chart Skeleton */}
-        <div className="bg-white rounded-xl border shadow-sm p-6 space-y-4">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-64 w-full rounded-lg" />
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-32" />
+          <Skeleton className="h-4 w-56" />
         </div>
 
-        {/* Recent Activity Skeleton */}
-        <div className="bg-white rounded-xl border shadow-sm p-6 space-y-4">
-          <Skeleton className="h-5 w-40" />
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex justify-between items-center">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-56" />
-                <Skeleton className="h-3 w-32" />
-              </div>
-              <Skeleton className="h-3 w-16" />
+            <div
+              key={i}
+              className="bg-white rounded-xl border shadow-sm p-6 space-y-3"
+            >
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-16" />
             </div>
           ))}
         </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-xl border shadow-sm p-6 space-y-4">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-64 w-full rounded-lg" />
+          </div>
+
+          <div className="bg-white rounded-xl border shadow-sm p-6 space-y-4">
+            <Skeleton className="h-5 w-40" />
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex justify-between items-center">
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-56" />
+                  <Skeleton className="h-3 w-32" />
+                </div>
+                <Skeleton className="h-3 w-16" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
     );
   }
 
   return (
     <div className="p-6 space-y-6">
-      {/* Header */}
       <div>
         <h2 className="text-2xl font-semibold">📊 Overview</h2>
         <p className="text-gray-600">Quick stats and system health</p>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Users"
@@ -151,12 +153,8 @@ const Overview = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* users pie chart */}
-        <UsersOverviewChart 
-        // theme={isDark ? "dark" : "light"} 
-        stats={stats} />
+        <UsersOverviewChart stats={stats} />
 
-        {/* Recent Activity */}
         <div className="p-5 bg-white rounded-xl shadow-sm border">
           <h3 className="font-semibold mb-3">🕒 Recent Activity</h3>
 

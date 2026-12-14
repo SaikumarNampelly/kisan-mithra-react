@@ -6,7 +6,7 @@ import {
 } from "@/src/Utils/Appwrite/constants";
 import PesticidesCard from "@/src/components/PesticidesCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Account } from "appwrite";
+import { Account, Query } from "appwrite";
 import appwriteClient from "@/src/Appwrite";
 import toast from "react-hot-toast";
 
@@ -14,33 +14,57 @@ const BuyPesticides = () => {
   const [pesticides, setPesticides] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const tablesDB = new AppwriteTablesDB();
-  const account = new Account(appwriteClient);
-
   useEffect(() => {
+    let cancelled = false;
+    const tablesDB = new AppwriteTablesDB();
+
     const fetchPesticides = async () => {
       try {
         const result = await tablesDB.listRows(APPWRITE_PESTICIDES_TABLE_ID);
-        setPesticides(result.rows || []);
+        if (!cancelled) {
+          setPesticides(result.rows || []);
+        }
       } catch (error) {
         console.error("listRows error", error);
+        if (!cancelled) toast.error("Failed to load pesticides");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchPesticides();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // 🛒 ADD TO CART
   const handleAddToCart = async (pesticide) => {
+    const tablesDB = new AppwriteTablesDB();
+    const account = new Account(appwriteClient);
+
     try {
       const user = await account.get();
-
       const price = Number(pesticide.pricePerUnit);
 
-      if (Number.isNaN(price)) {
+      if (Number.isNaN(price) || price <= 0) {
         toast.error("Invalid pesticide price");
+        return;
+      }
+
+      const existing = await tablesDB.listRows(APPWRITE_PURCHASES_TABLE_ID, [
+        Query.equal("userId", user.$id),
+        Query.equal("productId", pesticide.$id),
+        Query.equal("status", "cart"),
+      ]);
+
+      if (existing.rows?.length > 0) {
+        const item = existing.rows[0];
+        const newQty = (item.quantity || 1) + 1;
+        await tablesDB.updateRow(APPWRITE_PURCHASES_TABLE_ID, item.$id, {
+          quantity: newQty,
+          totalPrice: newQty * price,
+        });
+        toast.success("Updated Pesticide quantity in cart");
         return;
       }
 
@@ -53,8 +77,9 @@ const BuyPesticides = () => {
         unit: pesticide.unit,
         pricePerUnit: price,
         totalPrice: price,
-        imageId:pesticide.imageId,
+        imageId: pesticide.imageId || "",
         status: "cart",
+        paymentStatus: "pending",
       });
 
       toast.success("Pesticide added to cart");
@@ -64,13 +89,15 @@ const BuyPesticides = () => {
     }
   };
 
-  // 📦 BUY NOW
   const handleBuyNow = async (pesticide) => {
+    const tablesDB = new AppwriteTablesDB();
+    const account = new Account(appwriteClient);
+
     try {
       const user = await account.get();
       const price = Number(pesticide.pricePerUnit);
 
-      if (Number.isNaN(price)) {
+      if (Number.isNaN(price) || price <= 0) {
         toast.error("Invalid pesticide price");
         return;
       }
@@ -84,8 +111,9 @@ const BuyPesticides = () => {
         unit: pesticide.unit,
         pricePerUnit: price,
         totalPrice: price,
-        imageid:pesticide.imageId,
+        imageId: pesticide.imageId || "",
         status: "ordered",
+        paymentStatus: "pending",
       });
 
       toast.success("Pesticide order placed successfully");
@@ -97,7 +125,7 @@ const BuyPesticides = () => {
 
   if (loading) {
     return (
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
@@ -117,26 +145,21 @@ const BuyPesticides = () => {
     );
   }
 
-  return (
-    <section className="flex flex-col justifygrid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {pesticides.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
-          <p className="text-lg font-medium">No pesticides available 🌱</p>
-          <p className="text-sm mt-2">Please check back later.</p>
-        </div>
-      ) : (
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {pesticides.map((pesticide) => (
-            <PesticidesCard
-              key={pesticide.$id}
-              pesticide={pesticide}
-              onAddToCart={handleAddToCart}
-              onBuyNow={handleBuyNow}
-            />
-          ))}
-        </section>
-      )}
-      ;
+  return pesticides.length === 0 ? (
+    <div className="text-center py-12 text-gray-500">
+      <p className="text-lg font-medium">No pesticides available 🧪</p>
+      <p className="text-sm mt-2">Please check back later.</p>
+    </div>
+  ) : (
+    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {pesticides.map((pesticide) => (
+        <PesticidesCard
+          key={pesticide.$id}
+          pesticide={pesticide}
+          onAddToCart={handleAddToCart}
+          onBuyNow={handleBuyNow}
+        />
+      ))}
     </section>
   );
 };

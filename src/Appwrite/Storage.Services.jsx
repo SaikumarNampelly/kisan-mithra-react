@@ -9,20 +9,22 @@ class AppwriteStorage {
   async uploadFile(bucketId, file) {
     try {
       const response = await this.storage.createFile({
-        bucketId: bucketId,
+        bucketId,
         fileId: ID.unique(),
-        file: file,
+        file,
       });
 
-      return response; // ✅ MUST return
+      return response;
     } catch (error) {
       console.error("File upload failed:", error);
       throw error;
     }
   }
+
   getFileView(bucketId, fileId) {
-    return this.storage.getFileView(bucketId, fileId);
+    if (!bucketId || !fileId) return "";
+    return this.storage.getFileView({ bucketId, fileId });
   }
 }
 
-export default new AppwriteStorage(); // ✅ singleton
+export default new AppwriteStorage();

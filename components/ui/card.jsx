@@ -11,7 +11,7 @@ function Card({
     <div
       data-slot="card"
       className={cn(
-        "bg-gradient-to-br from-green-100 via-green-10 to-white text-green-900 flex flex-col gap-6 rounded-xl border border-green-200 py-6 shadow-md hover:shadow-lg transition-shadow duration-200",
+        "bg-white text-green-950 flex flex-col gap-6 rounded-xl border border-emerald-200 py-6 shadow-md hover:shadow-lg transition-shadow duration-200",
         className
       )}
       {...props} />

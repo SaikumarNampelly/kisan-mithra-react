@@ -12,15 +12,14 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
   return (
     <aside
       className="
-        h-full w-70
-        bg-gradient-to-b from-emerald-900 via-emerald-800 to-emerald-700
+        h-full w-full
+        bg-linear-to-b from-emerald-900 via-emerald-800 to-emerald-700
         text-white
         px-6 py-8
         flex flex-col
         shadow-xl
       "
     >
-      {/* Header */}
       <h2
         className="
           text-xl font-semibold
@@ -31,10 +30,9 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           pb-4
         "
       >
-        Customer Panel🤵
+        Customer Panel 🛒
       </h2>
 
-      {/* Menu */}
       <div className="flex flex-col gap-2">
         {menu.map((item) => {
           const isActive = activeTab === item.key;
@@ -51,22 +49,13 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
                 transition-all duration-200
                 ${
                   isActive
-                    ? `
-                      bg-white
-                      text-emerald-900
-                      shadow-md
-                    `
-                    : `
-                      text-emerald-100
-                      hover:bg-emerald-700
-                      hover:text-white
-                    `
+                    ? "bg-white text-emerald-900 shadow-md"
+                    : "text-emerald-100 hover:bg-emerald-700 hover:text-white"
                 }
               `}
             >
               {item.name}
 
-              {/* Active Left Bar */}
               {isActive && (
                 <span className="absolute left-0 top-0 h-full w-1 bg-emerald-500 rounded-r-md" />
               )}
@@ -75,7 +64,6 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
         })}
       </div>
 
-      {/* Footer */}
       <div
         className="
           mt-auto pt-8
@@ -84,7 +72,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           border-t border-emerald-600
         "
       >
-        KISAN MITRA • PREMIUM
+        KISAN MITRA • MARKETPLACE
       </div>
     </aside>
   );

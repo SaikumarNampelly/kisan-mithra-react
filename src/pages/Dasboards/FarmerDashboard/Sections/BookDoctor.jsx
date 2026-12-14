@@ -10,33 +10,39 @@ import DoctorCard from "@/src/components/DoctorCard";
 
 const BookDoctor = () => {
   const [doctors, setDoctors] = useState([]);
-  const [selectedDoctorId, setSelectedDoctorId] = useState(null);
+  const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const appwriteTablesDb = new AppwriteTablesDB();
-
   useEffect(() => {
+    let cancelled = false;
+    const appwriteTablesDb = new AppwriteTablesDB();
+
     async function fetchDoctors() {
       try {
         const res = await appwriteTablesDb.listRows(
           APPWRITE_USERPROFILES_TABLE_ID,
           [Query.equal("role", "AGRI_EXPERT")]
         );
-        setDoctors(res.rows);
+        if (!cancelled) {
+          setDoctors(res.rows || []);
+        }
       } catch (error) {
         console.error("Failed to fetch doctors", error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
+
     fetchDoctors();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
-    <div className="p-6 space-y-8 relative">
-      {/* Doctor Cards */}
+    <div className="p-2 sm:p-6 space-y-8 relative">
       {loading ? (
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
@@ -53,53 +59,56 @@ const BookDoctor = () => {
             </div>
           ))}
         </section>
+      ) : doctors.length === 0 ? (
+        <p className="text-center text-gray-500 py-10">
+          No agricultural experts available right now.
+        </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {doctors.map((doctor) => (
             <DoctorCard
-              key={doctor.userId}
+              key={doctor.$id || doctor.userId}
               doctor={doctor}
-              onBook={(id) => setSelectedDoctorId(id)}
+              onBook={() => setSelectedDoctor(doctor)}
             />
           ))}
         </div>
       )}
 
-      {/* 🔥 Animated Booking Popup */}
+      {/* Animated Booking Popup */}
       <AnimatePresence>
-        {selectedDoctorId && (
+        {selectedDoctor && (
           <>
-            {/* Backdrop */}
             <motion.div
               key="backdrop"
-              className="fixed inset-0 h-screen bg-black/40 z-40"
+              className="fixed inset-0 bg-black/40 z-40"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSelectedDoctorId(null)}
+              onClick={() => setSelectedDoctor(null)}
             />
 
-            {/* Modal */}
             <motion.div
               key="modal"
-              className="fixed inset-0 z-50 flex items-center justify-center"
-              initial={{ opacity: 0, scale: 0.9 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              <div className="bg-white rounded-xl shadow-lg w-full max-w-3xl p-6 relative">
-                {/* Close button */}
+              <div className="bg-white rounded-xl shadow-lg w-full max-w-2xl p-4 sm:p-6 relative max-h-[90vh] overflow-y-auto">
                 <button
-                  onClick={() => setSelectedDoctorId(null)}
-                  className="absolute top-3 right-3 text-gray-500 hover:text-black"
+                  aria-label="Close modal"
+                  onClick={() => setSelectedDoctor(null)}
+                  className="absolute top-3 right-3 text-gray-500 hover:text-black text-lg font-semibold"
                 >
                   ✕
                 </button>
 
                 <AppointmentCard
-                  doctorId={selectedDoctorId}
-                  onClose={() => setSelectedDoctorId(null)}
+                  doctorId={selectedDoctor.userId}
+                  doctorName={selectedDoctor.fullName}
+                  onClose={() => setSelectedDoctor(null)}
                 />
               </div>
             </motion.div>

@@ -1,11 +1,14 @@
 import React from "react";
 import ReactECharts from "echarts-for-react";
 
-const UsersOverviewChart = ({ stats}) => {
+const UsersOverviewChart = ({ stats }) => {
+  const customersCount =
+    stats.customers ??
+    Math.max(0, (stats.totalUsers || 0) - (stats.farmers || 0) - (stats.experts || 0));
+
   const option = {
     title: {
       text: "Users Stats",
-    //   subtext: "from DataBase",
       left: "center",
     },
     tooltip: {
@@ -13,9 +16,6 @@ const UsersOverviewChart = ({ stats}) => {
     },
     legend: {
       top: "bottom",
-    //   textStyle: {
-    //     color: isDark ? "#e5e7eb" : "#374151",
-    //   },
     },
     series: [
       {
@@ -23,12 +23,9 @@ const UsersOverviewChart = ({ stats}) => {
         type: "pie",
         radius: "60%",
         data: [
-          { value: stats.farmers, name: "Farmers" },
-          { value: stats.experts, name: "Agri Experts" },
-          {
-            value: stats.totalUsers - stats.farmers - stats.experts,
-            name: "Customers",
-          },
+          { value: stats.farmers || 0, name: "Farmers" },
+          { value: stats.experts || 0, name: "Agri Experts" },
+          { value: customersCount, name: "Customers" },
         ],
         emphasis: {
           itemStyle: {
