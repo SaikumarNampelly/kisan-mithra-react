@@ -2,6 +2,7 @@ import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Users, Sprout, Award, MapPin, ArrowRight } from "lucide-react";
 import FoldText from "../components/ui/FoldText";
+import CircleButton from "@/components/ui/circle-button";
 
 const STATS = [
   { value: "10,000+", label: "Active Farmers", icon: Users },
@@ -62,24 +63,25 @@ const AboutSection = () => {
             </h2>
 
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-4">
-              Kisan Mitra is a comprehensive agricultural platform dedicated to
-              empowering farmers with technology, knowledge, and resources.
+              Kisan Mitra brings agricultural experts, trusted seed suppliers, and
+              direct vegetable buyers together on one simple platform built for
+              farmers.
             </p>
 
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-8">
-              We connect farmers with agricultural experts, customers, and
-              essential services — from quality seed selection to direct harvest
-              selling.
+              From picking the right seeds and protecting your crops to selling
+              your fresh harvest with clear digital records, every tool supports
+              your farm.
             </p>
 
-            <button
-              type="button"
+            <CircleButton
               onClick={handleExploreServices}
-              className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-xl font-semibold transition-colors shadow-md"
+              variant="primary"
+              size="sm"
+              rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
             >
               Explore Our Services
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            </CircleButton>
           </div>
 
           {/* RIGHT STATS */}
@@ -92,9 +94,9 @@ const AboutSection = () => {
                   className="bg-linear-to-br from-green-50/80 via-white to-emerald-50/70 border border-emerald-200 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-shadow flex flex-col items-center"
                 >
                   <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-green-950">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-green-950 tabular-nums">
                     {stat.value}
                   </h3>
                   <p className="text-gray-600 text-sm font-medium mt-1">

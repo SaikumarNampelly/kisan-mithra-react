@@ -13,7 +13,7 @@ const services = [
   {
     title: "Seeds Market",
     description:
-      "Access quality seeds with crop type, soil, season, growth duration, and yield details directly in your farmer portal.",
+      "Order quality seeds with clear crop type, suitable soil, season, growth duration, and expected yield details.",
     icon: Leaf,
     bg: "bg-green-100",
     iconColor: "text-green-700",
@@ -21,7 +21,7 @@ const services = [
   {
     title: "Vegetable Marketplace",
     description:
-      "Direct farm-to-buyer produce marketplace where farmers list fresh harvests and customers buy with PDF invoices.",
+      "Sell your harvested vegetables directly to buyers with transparent pricing and downloadable order receipts.",
     icon: ShoppingBasket,
     bg: "bg-emerald-100",
     iconColor: "text-emerald-700",
@@ -29,7 +29,7 @@ const services = [
   {
     title: "Online Consultancy",
     description:
-      "Book crop specialists using photos or voice notes and continue guidance through real-time farmer-expert chat.",
+      "Share crop photos or voice messages with agricultural experts and chat live for timely treatment advice.",
     icon: MessageCircle,
     bg: "bg-sky-100",
     iconColor: "text-sky-600",
@@ -37,7 +37,7 @@ const services = [
   {
     title: "Pesticides Store",
     description:
-      "Quality-assured crop protection products with usage instructions, safety precautions, and easy cart checkout.",
+      "Buy tested crop protection products with clear dosage instructions, safety steps, and simple cart checkout.",
     icon: FlaskConical,
     bg: "bg-yellow-100",
     iconColor: "text-yellow-600",
@@ -45,7 +45,7 @@ const services = [
   {
     title: "Harvest Transport",
     description:
-      "Reliable transportation services for your harvest goods. Connect with verified transport providers.",
+      "Book reliable transport for your harvest produce directly from verified local transport providers.",
     icon: Truck,
     bg: "bg-orange-100",
     iconColor: "text-orange-600",
@@ -54,7 +54,7 @@ const services = [
   {
     title: "Book Vehicles",
     description:
-      "Reserve agricultural machinery and vehicles. Tractors, harvesters, and more on demand.",
+      "Reserve tractors, harvesters, and farm machinery on demand whenever your field needs them.",
     icon: Tractor,
     bg: "bg-stone-200",
     iconColor: "text-stone-700",
@@ -66,7 +66,7 @@ const ServicesSection = () => {
   return (
     <section
       id="servicesSection"
-      className="scroll-mt-24 bg-linear-to-b from-green-50/70 to-emerald-50/70 py-20 px-6 md:px-16 overflow-hidden"
+      className="scroll-mt-24 bg-linear-to-b from-sky-50/90 via-cyan-50/75 to-teal-50/70 py-20 px-6 md:px-16 overflow-hidden"
     >
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto mb-14">
@@ -117,7 +117,7 @@ const ServicesSection = () => {
                 <div
                   className={`w-12 h-12 flex items-center justify-center rounded-xl ${service.bg}`}
                 >
-                  <Icon className={`w-6 h-6 ${service.iconColor}`} />
+                  <Icon className={`w-6 h-6 ${service.iconColor}`} aria-hidden="true" />
                 </div>
 
                 {service.comingSoon && (

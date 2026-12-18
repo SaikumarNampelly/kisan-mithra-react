@@ -133,6 +133,71 @@
   [role="button"]:not([aria-disabled="true"]),
   a[href] {
     cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+.hero-outline-ring {
+  padding: 1.5px;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.hero-circle-wave {
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease;
+  will-change: transform, opacity;
+}
+
+.group:hover .hero-circle-wave,
+.group:focus-visible .hero-circle-wave,
+.group[data-state="open"] .hero-circle-wave {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.nav-active-glide {
+  transform-origin: left center;
+  opacity: 0;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+
+.nav-link-line {
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.group:not(.nav-link-active):hover .nav-link-line,
+.group:not(.nav-link-active):focus-visible .nav-link-line {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-circle-wave {
+    transform: translate(-50%, -50%) scale(1);
+    transition: opacity 0.15s ease;
+  }
+
+  .nav-active-glide,
+  .nav-link-line {
+    transition: opacity 0.15s ease;
   }
 }
 

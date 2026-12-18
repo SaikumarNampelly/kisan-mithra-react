@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import CircleButton from "@/components/ui/circle-button";
 
 const NotFound = () => {
   return (
@@ -10,12 +10,9 @@ const NotFound = () => {
       <p className="text-gray-600 max-w-md mb-6">
         The page you are looking for does not exist or has been moved.
       </p>
-      <Link
-        to="/"
-        className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition"
-      >
+      <CircleButton to="/" variant="primary" size="sm">
         Back to Home
-      </Link>
+      </CircleButton>
     </div>
   );
 };

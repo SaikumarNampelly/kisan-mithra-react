@@ -1,6 +1,7 @@
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
 import AppwriteAccount from "../Appwrite/Account.Services";
+import CircleButton from "@/components/ui/circle-button";
 import toast from "react-hot-toast";
 
 const appwriteAccount = new AppwriteAccount();
@@ -119,16 +120,17 @@ function ResetPassword() {
             />
           </div>
 
-          <button
+          <CircleButton
             type="submit"
-            disabled={loading || !userId || !secret}
-            className="w-full py-3 rounded-xl 
-                       bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50
-                       text-white font-semibold 
-                       shadow-md transition"
+            variant="primary"
+            size="md"
+            fullWidth
+            disabled={!userId || !secret}
+            loading={loading}
+            loadingText="Updating..."
           >
-            {loading ? "Updating..." : "Reset Password"}
-          </button>
+            Reset Password
+          </CircleButton>
         </form>
       </div>
     </div>

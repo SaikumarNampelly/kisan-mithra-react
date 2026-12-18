@@ -1,26 +1,26 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { ChevronDown, ArrowRight } from "lucide-react";
 import useAuthStore from "@/store/authStore";
 import { getDashboardPathForRole } from "../Utils/roleRoutes";
 import FoldText from "../components/ui/FoldText";
+import CircleButton from "@/components/ui/circle-button";
 
 const FAQS = [
   {
     q: "Who can join Kisan Mitra?",
-    a: "Farmers can buy seeds/pesticides, list fresh vegetables, and book expert consultations; Customers can buy farm produce directly; and Agri-Experts can review cases and advise farmers.",
+    a: "Farmers can buy seeds and crop-care products, list fresh vegetables, and ask agricultural experts for help; Customers can buy produce directly from farms; and Agri-Experts guide farmers on crop health.",
   },
   {
     q: "How do farmers consult an Agri-Expert?",
-    a: "From the Farmer Dashboard, choose an Agri-Expert, attach crop photos or record a voice message describing the issue, pick a date, and chat in real time once accepted.",
+    a: "Open your Farmer Dashboard, pick an expert, upload crop photos or record a voice message explaining the issue, choose a date, and chat live once confirmed.",
   },
   {
-    q: "How do online payments and invoices work?",
-    a: "Both Farmers and Customers can place orders from their cart or via Buy Now, pay securely through Razorpay checkout, and download itemized PDF invoices in the Customer Orders tab.",
+    q: "How do online payments and order bills work?",
+    a: "Farmers and Customers can checkout from their cart or use Buy Now, pay safely through Razorpay, and download a clear order receipt from their Orders history.",
   },
   {
     q: "Do I need separate accounts for different roles?",
-    a: "Yes. Each account is assigned a dedicated role (Farmer, Customer, or Agri-Expert) during registration so your dashboard tools stay tailored to your workflow.",
+    a: "Yes. You choose your role (Farmer, Customer, or Agri-Expert) during sign-up so your dashboard shows only the tools made for your work.",
   },
 ];
 
@@ -32,12 +32,12 @@ const CTASection = () => {
   return (
     <section
       id="faq"
-      className="scroll-mt-24 bg-white py-20 px-6 md:px-16 overflow-hidden"
+      className="scroll-mt-24 bg-linear-to-b from-teal-50/45 via-white to-emerald-50/65 py-20 px-6 md:px-16 overflow-hidden"
     >
       <div className="max-w-6xl mx-auto space-y-16">
         {/* FAQ Block */}
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-10">
+        <div className="w-full">
+          <div className="text-center max-w-3xl mx-auto mb-10">
             <span className="inline-block bg-emerald-100 text-emerald-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
               Quick Answers
             </span>
@@ -76,19 +76,24 @@ const CTASection = () => {
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${idx}`}
                     onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left font-semibold text-green-950 hover:bg-emerald-50/60 transition-colors"
+                    className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left font-semibold text-green-950 hover:bg-emerald-50/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      className={`w-5 h-5 text-emerald-700 shrink-0 transition-transform duration-200 ${
+                      aria-hidden="true"
+                      className={`w-5 h-5 text-emerald-700 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="px-6 pb-4 text-sm sm:text-base text-gray-600 leading-relaxed">
+                    <div
+                      id={`faq-answer-${idx}`}
+                      className="px-6 pb-4 text-sm sm:text-base text-gray-600 leading-relaxed"
+                    >
                       {item.a}
                     </div>
                   )}
@@ -99,40 +104,39 @@ const CTASection = () => {
         </div>
 
         {/* Final CTA Banner */}
-        <div className="rounded-3xl bg-linear-to-r from-emerald-800 via-emerald-700 to-green-700 text-white p-8 sm:p-12 text-center shadow-xl relative overflow-hidden">
-          <h3 className="text-2xl sm:text-4xl font-extrabold mb-3">
+        <div className="rounded-3xl bg-secondary bg-linear-to-br from-secondary via-emerald-50/90 to-emerald-100/70 border border-emerald-200 text-secondary-foreground p-8 sm:p-10 text-center shadow-sm relative overflow-hidden">
+          <h3 className="text-2xl sm:text-3xl font-extrabold text-green-950 mb-2.5">
             Ready to Farm & Trade Smarter?
           </h3>
-          <p className="text-emerald-100 max-w-2xl mx-auto mb-8 text-base sm:text-lg">
-            Join Kisan Mitra today to connect directly with growers, buyers, and
-            agricultural specialists across India.
+          <p className="text-gray-600 max-w-2xl mx-auto mb-6 text-sm sm:text-base leading-relaxed text-pretty">
+            Create your free account in minutes to consult crop experts, order
+            quality seeds, and sell your harvest directly to buyers.
           </p>
 
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-3">
             {currentUser ? (
-              <Link
+              <CircleButton
                 to={dashboardPath}
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-white text-emerald-800 font-bold hover:bg-emerald-50 shadow-md transition-colors"
+                variant="primary"
+                size="sm"
+                rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
               >
                 Open Your Dashboard
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              </CircleButton>
             ) : (
               <>
-                <Link
+                <CircleButton
                   to="/loginSelection"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-white text-emerald-800 font-bold hover:bg-emerald-50 shadow-md transition-colors"
+                  variant="primary"
+                  size="sm"
+                  rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
                 >
                   Create Free Account
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                </CircleButton>
 
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-white/50 text-white font-semibold hover:bg-white/10 transition-colors"
-                >
+                <CircleButton to="/login" variant="outline" size="sm">
                   Sign In
-                </Link>
+                </CircleButton>
               </>
             )}
           </div>

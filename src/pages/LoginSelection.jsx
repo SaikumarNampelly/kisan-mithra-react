@@ -1,5 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import CircleButton from "@/components/ui/circle-button";
 
 import farmerImg from "../assets/farmerImg.jpg";
 import customerImg from "../assets/customerImg.jpg";
@@ -90,13 +92,17 @@ const LoginSelection = () => {
               ))}
             </ul>
 
-            <Link
+            <CircleButton
               to="/register"
               state={{ role: role.key }}
-              className="mt-auto w-full bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-emerald-800 transition-colors"
+              variant="primary"
+              size="sm"
+              fullWidth
+              className="mt-auto"
+              rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
             >
               Register as {role.title}
-            </Link>
+            </CircleButton>
           </div>
         ))}
       </div>

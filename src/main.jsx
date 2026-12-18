@@ -86,7 +86,7 @@ const router = createBrowserRouter([
     element: (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main className="flex-1">
           <AboutSection />
         </main>
         <Footer />
@@ -98,7 +98,7 @@ const router = createBrowserRouter([
     element: (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main className="flex-1">
           <ServicesSection />
         </main>
         <Footer />

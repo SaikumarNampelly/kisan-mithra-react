@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import CircleButton from "@/components/ui/circle-button";
 import {
   Card,
   CardAction,
@@ -182,13 +183,16 @@ function LogInPage() {
           </CardContent>
 
           <CardFooter className="flex-col gap-3 mt-4">
-            <Button
+            <CircleButton
               type="submit"
-              disabled={mutation.isPending}
-              className="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shadow-md transition"
+              variant="primary"
+              size="md"
+              fullWidth
+              loading={mutation.isPending}
+              loadingText="Logging in..."
             >
-              {mutation.isPending ? "Logging in..." : "Login"}
-            </Button>
+              Login
+            </CircleButton>
           </CardFooter>
         </form>
       </Card>

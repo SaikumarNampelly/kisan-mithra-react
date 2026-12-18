@@ -1,9 +1,8 @@
-import { Button } from "@/components/ui/button";
+import CircleButton from "@/components/ui/circle-button";
 import AppwriteAccount from "@/src/Appwrite/Account.Services";
 import useAuthStore from "@/store/authStore";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import Spinner from "@/components/ui/spinner";
 import toast from "react-hot-toast";
 
 const appwriteAccount = new AppwriteAccount();
@@ -31,21 +30,16 @@ const Logout = () => {
 
   return (
     <div className="flex justify-center items-center pt-4">
-      <Button
-        disabled={isLoggingOut}
+      <CircleButton
+        variant="danger"
+        size="sm"
+        fullWidth
+        loading={isLoggingOut}
+        loadingText="Logging out..."
         onClick={handleUserLogout}
-        className={`w-full px-6 py-2 rounded-xl font-medium text-white transition ${
-          isLoggingOut
-            ? "bg-red-400 cursor-not-allowed"
-            : "bg-red-600 hover:bg-red-700 hover:cursor-pointer"
-        }`}
       >
-        {isLoggingOut ? (
-          <Spinner className="size-5 text-white animate-spin" />
-        ) : (
-          "Log out"
-        )}
-      </Button>
+        Log out
+      </CircleButton>
     </div>
   );
 };

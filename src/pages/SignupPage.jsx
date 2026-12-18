@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import CircleButton from "@/components/ui/circle-button";
 import {
   Card,
   CardContent,
@@ -365,13 +366,16 @@ function SignupPage() {
           </CardContent>
 
           <CardFooter className="mt-4">
-            <Button
+            <CircleButton
               type="submit"
-              disabled={isSubmitting}
-              className="w-full h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold"
+              variant="primary"
+              size="md"
+              fullWidth
+              loading={isSubmitting}
+              loadingText="Creating account..."
             >
-              {isSubmitting ? "Creating account..." : "Register"}
-            </Button>
+              Register
+            </CircleButton>
           </CardFooter>
         </form>
       </Card>
