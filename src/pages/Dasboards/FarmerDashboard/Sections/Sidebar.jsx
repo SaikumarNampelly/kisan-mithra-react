@@ -15,7 +15,6 @@ function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }) {
 
   return (
     <>
-      {/* Overlay for mobile */}
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
@@ -26,7 +25,7 @@ function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }) {
       <aside
         className={`
           fixed top-0 left-0
-          h-screen w-80
+          h-screen w-72
           bg-gradient-to-b from-emerald-900 via-emerald-800 to-emerald-800
           text-white
           flex flex-col
@@ -43,7 +42,10 @@ function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }) {
           <h2 className="text-lg font-semibold text-emerald-200">
             🌾 FARMER PANEL
           </h2>
-          <button onClick={() => setIsOpen(false)}>
+          <button
+            aria-label="Close sidebar"
+            onClick={() => setIsOpen(false)}
+          >
             <X size={22} />
           </button>
         </div>
@@ -63,7 +65,7 @@ function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }) {
                 key={item.key}
                 onClick={() => {
                   setActiveTab(item.key);
-                  setIsOpen(false); // auto close mobile
+                  setIsOpen(false);
                 }}
                 className={`
                   group relative px-5 py-3

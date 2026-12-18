@@ -1,33 +1,59 @@
-import { useState,useEffect } from "react";
-import LoginSelection from "../pages/LoginSelection";
-import { Navigate } from "react-router";
+import { useState, useEffect } from "react";
+import { Navigate } from "react-router-dom";
+import AppwriteAccount from "../Appwrite/Account.Services";
+import useAuthStore from "@/store/authStore";
+import Spinner from "@/components/ui/spinner";
+import { getDashboardPathForRole } from "../Utils/roleRoutes";
+
 function PublicRoute({ children }) {
   const [user, setUser] = useState(null);
   const [isCheckingUser, setIsCheckingUser] = useState(true);
 
+  const setCurrentUser = useAuthStore((s) => s.setCurrentUser);
+  const logout = useAuthStore((s) => s.logout);
+
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchUser() {
       try {
         const appwriteAccount = new AppwriteAccount();
         const appwriteUser = await appwriteAccount.getAppwriteUser();
-        setUser(appwriteUser);
-      } catch (error) {
-        setUser(null);
+        if (!cancelled) {
+          setUser(appwriteUser);
+          setCurrentUser(appwriteUser);
+        }
+      } catch {
+        if (!cancelled) {
+          setUser(null);
+          logout();
+        }
       } finally {
-        setIsCheckingUser(false);
+        if (!cancelled) {
+          setIsCheckingUser(false);
+        }
       }
     }
+
     fetchUser();
-  }, []);
-  /* 🔹 Show skeleton while checking auth */
+    return () => {
+      cancelled = true;
+    };
+  }, [setCurrentUser, logout]);
+
   if (isCheckingUser) {
-    return <LoginSelection/>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-green-100">
+        <Spinner className="size-10 text-emerald-600" />
+      </div>
+    );
   }
-  /* 🔹 If logged in, redirect */
+
   if (user) {
-    return <Navigate to="/farmer" replace />;
+    const role = user?.prefs?.role;
+    return <Navigate to={getDashboardPathForRole(role)} replace />;
   }
-  /* 🔹 Otherwise show public page (login/signup) */
+
   return children;
 }
 

@@ -1,33 +1,40 @@
 import { Button } from "@/components/ui/button";
-import AppwriteAccount from "../Appwrite/Account.Services"
-import { useNavigate } from "react-router";
+import AppwriteAccount from "../Appwrite/Account.Services";
+import useAuthStore from "@/store/authStore";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
-const MyDashboard=()=>{
-const[isLoggingOut,setIsLoggingOut]=useState(false)
+const appwriteAccount = new AppwriteAccount();
 
-    const appwriteAcoount=new AppwriteAccount();
-    const navigate=useNavigate();
+const MyDashboard = () => {
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const clearAuth = useAuthStore((s) => s.logout);
+  const navigate = useNavigate();
 
-   async function handleUserLogout(){
-    setIsLoggingOut(true)
-       const result=await appwriteAcoount.logout();
-       console.log("result")
-       if(!result?.message){
-        setIsLoggingOut(false)
-            navigate("/")
-       }
+  async function handleUserLogout() {
+    setIsLoggingOut(true);
+    try {
+      await appwriteAccount.logout();
+    } catch {
+      // Clear local session state even if remote session expired
+    } finally {
+      clearAuth();
+      setIsLoggingOut(false);
+      navigate("/");
     }
-    console.log("render and re-render")
-    return(
-    <div>
+  }
 
-        <Button  
-        disabled={isLoggingOut ? true :false}
-        variant="destructive" onClick={handleUserLogout}>
-            {isLoggingOut ? " Logging out....":"Log Out"}
-        </Button>
+  return (
+    <div>
+      <Button
+        disabled={isLoggingOut}
+        variant="destructive"
+        onClick={handleUserLogout}
+      >
+        {isLoggingOut ? "Logging out..." : "Log Out"}
+      </Button>
     </div>
-    )
-}
-export default MyDashboard
+  );
+};
+
+export default MyDashboard;

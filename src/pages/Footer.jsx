@@ -1,44 +1,28 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { Sprout, Mail, Phone, MapPin } from "lucide-react";
 
 const Footer = () => {
   return (
-    <motion.footer
-      initial={{ opacity: 0, y: 80 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      viewport={{ once: true }}
-      className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white overflow-hidden"
-    >
+    <footer className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white overflow-hidden">
       {/* subtle background blur circle */}
-      <div className="absolute -top-20 -left-20 w-72 h-72 bg-emerald-600/20 rounded-full blur-3xl"></div>
+      <div className="absolute -top-20 -left-20 w-72 h-72 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
 
       <div className="relative max-w-7xl mx-auto px-6 py-20 grid sm:grid-cols-2 md:grid-cols-4 gap-14">
-
         {/* Brand */}
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-3xl font-extrabold mb-5 tracking-wide">
-            Kisan Mitra 🌱
+        <div>
+          <h2 className="text-3xl font-extrabold mb-5 tracking-wide flex items-center gap-2">
+            <span translate="no">Kisan Mitra</span>
+            <Sprout className="w-6 h-6 text-emerald-300" aria-hidden="true" />
           </h2>
           <p className="text-sm text-emerald-200 leading-relaxed max-w-xs">
-            A smart agriculture support platform connecting Farmers,
-            Customers, and Agri Experts through a secure and scalable marketplace.
+            A smart agriculture support platform connecting Farmers, Customers,
+            and Agri Experts through a secure and scalable marketplace.
           </p>
-        </motion.div>
+        </div>
 
         {/* Platform */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="font-semibold text-lg mb-5 relative inline-block after:block after:h-[2px] after:w-0 after:bg-emerald-400 after:transition-all after:duration-300 hover:after:w-full">
+        <div>
+          <h3 className="font-semibold text-lg mb-5 relative inline-block after:block after:h-[2px] after:w-0 after:bg-emerald-400 after:transition-[width] after:duration-300 hover:after:w-full">
             Platform
           </h3>
           <ul className="space-y-3 text-sm text-emerald-200">
@@ -46,27 +30,22 @@ const Footer = () => {
               { name: "Home", path: "/" },
               { name: "About", path: "/aboutsection" },
               { name: "Services", path: "/servicesSection" },
-            ].map((item, i) => (
-              <li key={i}>
+            ].map((item) => (
+              <li key={item.path}>
                 <Link
                   to={item.path}
-                  className="inline-block transition-all duration-300 hover:text-white hover:translate-x-2"
+                  className="inline-block transition-[color,transform] duration-300 motion-reduce:transition-colors hover:text-white hover:translate-x-2 motion-reduce:hover:translate-x-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
                   {item.name}
                 </Link>
               </li>
             ))}
           </ul>
-        </motion.div>
+        </div>
 
         {/* Marketplace */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="font-semibold text-lg mb-5 relative inline-block after:block after:h-[2px] after:w-0 after:bg-emerald-400 after:transition-all after:duration-300 hover:after:w-full">
+        <div>
+          <h3 className="font-semibold text-lg mb-5 relative inline-block after:block after:h-[2px] after:w-0 after:bg-emerald-400 after:transition-[width] after:duration-300 hover:after:w-full">
             Marketplace
           </h3>
           <ul className="space-y-3 text-sm text-emerald-200">
@@ -74,52 +53,52 @@ const Footer = () => {
               { name: "Seeds", path: "/buy-seeds" },
               { name: "Fresh Vegetables", path: "/buy-vegetables" },
               { name: "Agri Consultation", path: "/consult-doctor" },
-            ].map((item, i) => (
-              <li key={i}>
+            ].map((item) => (
+              <li key={item.path}>
                 <Link
                   to={item.path}
-                  className="inline-block transition-all duration-300 hover:text-white hover:translate-x-2"
+                  className="inline-block transition-[color,transform] duration-300 motion-reduce:transition-colors hover:text-white hover:translate-x-2 motion-reduce:hover:translate-x-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
                   {item.name}
                 </Link>
               </li>
             ))}
           </ul>
-        </motion.div>
+        </div>
 
         {/* Contact */}
-        <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="font-semibold text-lg mb-5 relative inline-block after:block after:h-[2px] after:w-0 after:bg-emerald-400 after:transition-all after:duration-300 hover:after:w-full">Contact</h3>
+        <div>
+          <h3 className="font-semibold text-lg mb-5 relative inline-block after:block after:h-[2px] after:w-0 after:bg-emerald-400 after:transition-[width] after:duration-300 hover:after:w-full">
+            Contact
+          </h3>
           <div className="space-y-4 text-sm text-emerald-200">
-            <p className="flex items-center gap-2 hover:text-white transition">
-              📧 support@kisanmitra.com
-            </p>
-            <p className="flex items-center gap-2 hover:text-white transition">
-              📞 +91 8374730829
-            </p>
-            <p className="flex items-center gap-2 hover:text-white transition">
-              📍 Telangana, India
+            <a
+              href="mailto:support@kisanmitra.com"
+              className="flex items-center gap-2 hover:text-white transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            >
+              <Mail className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span>support@kisanmitra.com</span>
+            </a>
+            <a
+              href="tel:+918374730829"
+              className="flex items-center gap-2 hover:text-white transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            >
+              <Phone className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span>+91 8374730829</span>
+            </a>
+            <p className="flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span>Telangana, India</span>
             </p>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Bottom */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ delay: 0.6 }}
-        viewport={{ once: true }}
-        className="relative border-t border-emerald-700/50 backdrop-blur-md text-center py-6 text-sm text-emerald-300"
-      >
+      <div className="relative border-t border-emerald-700/50 backdrop-blur-md text-center py-6 text-sm text-emerald-300">
         © {new Date().getFullYear()} Kisan Mitra. All rights reserved.
-      </motion.div>
-    </motion.footer>
+      </div>
+    </footer>
   );
 };
 

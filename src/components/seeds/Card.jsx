@@ -2,10 +2,11 @@ import AppwriteStorage from "@/src/Appwrite/Storage.Services";
 import { APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID } from "@/src/Utils/Appwrite/constants";
 
 const Card = ({ seed, onAddToCart, onBuyNow }) => {
-  return (
-    <div className="group rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-lg">
+  if (!seed) return null;
 
-      {seed.imageId && (
+  return (
+    <div className="group rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-lg flex flex-col">
+      {seed.imageId && APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID && (
         <div className="mb-4 flex justify-center">
           <img
             src={AppwriteStorage.getFileView(
@@ -18,25 +19,39 @@ const Card = ({ seed, onAddToCart, onBuyNow }) => {
         </div>
       )}
 
-      <div className="mb-3">
-        <h2 className="text-lg font-semibold text-gray-800">
-          {seed.seedName}
-        </h2>
-        <p className="text-sm text-gray-500">
-          {seed.species} • {seed.cropType}
-        </p>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-800">
+            {seed.seedName}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {[seed.species, seed.cropType].filter(Boolean).join(" • ")}
+          </p>
+        </div>
+
+        {seed.pricePerUnit !== undefined && seed.pricePerUnit !== null && (
+          <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
+            ₹{seed.pricePerUnit}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-          🌤 {seed.plantingSeason}
-        </span>
-        <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">
-          🌱 {seed.soilType}
-        </span>
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
-          💧 {seed.waterRequirement}
-        </span>
+        {seed.plantingSeason && (
+          <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+            🌤 {seed.plantingSeason}
+          </span>
+        )}
+        {seed.soilType && (
+          <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">
+            🌱 {seed.soilType}
+          </span>
+        )}
+        {seed.waterRequirement && (
+          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
+            💧 {seed.waterRequirement}
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 text-sm">
@@ -70,7 +85,6 @@ const Card = ({ seed, onAddToCart, onBuyNow }) => {
           Buy Now
         </button>
       </div>
-
     </div>
   );
 };

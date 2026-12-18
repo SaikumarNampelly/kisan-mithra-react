@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import CircleButton from "@/components/ui/circle-button";
 import {
   Card,
   CardContent,
@@ -9,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useNavigate, useLocation } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import AppwriteAccount from "../Appwrite/Account.Services";
 import AppwriteTablesDB from "../Appwrite/TableDB.services";
@@ -22,12 +23,13 @@ import {
 
 import toast from "react-hot-toast";
 
+const VALID_SIGNUP_ROLES = new Set(["FARMER", "CUSTOMER", "AGRI_EXPERT"]);
+const appwriteAccount = new AppwriteAccount();
+const appwriteTablesDb = new AppwriteTablesDB();
+
 function SignupPage() {
   const navigate = useNavigate();
   const location = useLocation();
-
-  const appwriteAccount = new AppwriteAccount();
-  const appwriteTablesDb = new AppwriteTablesDB();
 
   const role = location.state?.role;
 
@@ -35,6 +37,7 @@ function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [profileImage, setProfileImage] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [locationField, setLocationField] = useState("");
   const [landSize, setLandSize] = useState("");
@@ -48,30 +51,48 @@ function SignupPage() {
   const [specialization, setSpecialization] = useState("");
 
   useEffect(() => {
-    if (!role) navigate("/loginSelection");
+    if (!role || !VALID_SIGNUP_ROLES.has(role)) {
+      navigate("/loginSelection", { replace: true });
+    }
   }, [role, navigate]);
 
   function handleNavigatelogin() {
     navigate("/login");
   }
 
-  async function handleRegister() {
+  async function handleRegister(e) {
+    e.preventDefault();
+
+    if (!fullname.trim() || !email.trim() || password.length < 8) {
+      toast.error("Please fill required fields (password must be at least 8 characters)");
+      return;
+    }
+
+    setIsSubmitting(true);
+    let sessionActive = false;
+
     try {
       const result = await appwriteAccount.createAppwriteAccount(
-        email,
+        email.trim(),
         password,
-        fullname,
-        role
+        fullname.trim(),
+        role,
+        true // keep session active while uploading image & creating profile row
       );
+
+      sessionActive = true;
 
       if (!result?.$id) {
         toast.error("Account creation failed");
         return;
       }
 
-      let imageId = null;
+      let imageId = "";
 
       if (profileImage) {
+        if (!APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID) {
+          throw new Error("Image storage bucket ID is not configured");
+        }
         const uploaded = await AppwriteStorage.uploadFile(
           APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID,
           profileImage
@@ -81,27 +102,27 @@ function SignupPage() {
 
       const profileData = {
         userId: result.$id,
-        fullName: fullname,
-        email: email,
-        role: role,
-        imageId: imageId || "",
+        fullName: fullname.trim(),
+        email: email.trim(),
+        role,
+        imageId,
       };
 
       if (role === "FARMER") {
-        profileData.location = locationField;
-        profileData.landSize = landSize;
-        profileData.crops = crops;
+        profileData.location = locationField.trim();
+        profileData.landSize = landSize.trim();
+        profileData.crops = crops.trim();
       }
 
       if (role === "CUSTOMER") {
-        profileData.address = address;
-        profileData.phone = phone;
+        profileData.address = address.trim();
+        profileData.phone = phone.trim();
       }
 
       if (role === "AGRI_EXPERT") {
-        profileData.qualification = qualification;
-        profileData.experience = experience;
-        profileData.specialization = specialization;
+        profileData.qualification = qualification.trim();
+        profileData.experience = experience.trim();
+        profileData.specialization = specialization.trim();
       }
 
       await appwriteTablesDb.createRow(
@@ -113,13 +134,30 @@ function SignupPage() {
       navigate("/login");
     } catch (error) {
       console.error("REGISTER ERROR:", error);
-      toast.error(error.message || "Registration failed");
+      toast.error(error?.message || "Registration failed");
+    } finally {
+      if (sessionActive) {
+        try {
+          await appwriteAccount.logout();
+        } catch {
+          // ignore cleanup failure
+        }
+      }
+      setIsSubmitting(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-400 via-white to-emerald-10 p-6">
-      <Card className="w-full max-w-md rounded-3xl border border-emerald-500 bg-white shadow-2xl">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-linear-to-b from-green-50 via-white to-emerald-100 p-6">
+      <div className="w-full max-w-md mb-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
+        >
+          ← Back to Home
+        </Link>
+      </div>
+      <Card className="w-full max-w-md rounded-3xl border border-emerald-200 bg-white shadow-xl">
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-2xl font-bold text-emerald-800">
@@ -130,6 +168,7 @@ function SignupPage() {
             </CardTitle>
 
             <Button
+              type="button"
               variant="ghost"
               onClick={handleNavigatelogin}
               className="text-sm text-emerald-700 hover:bg-emerald-50 rounded-full px-4"
@@ -143,9 +182,9 @@ function SignupPage() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent>
-          <div className="flex flex-col gap-5">
-            {/* FULL NAME */}
+        <form onSubmit={handleRegister}>
+          <CardContent>
+            <div className="flex flex-col gap-4">
               <div className="grid gap-1.5">
                 <Label htmlFor="fullname">
                   Full Name <span className="text-red-500">*</span>
@@ -154,11 +193,12 @@ function SignupPage() {
                   id="fullname"
                   required
                   value={fullname}
+                  placeholder="Your full name"
+                  className="bg-white"
                   onChange={(e) => setFullname(e.target.value)}
                 />
               </div>
 
-              {/* EMAIL */}
               <div className="grid gap-1.5">
                 <Label htmlFor="email">
                   Email <span className="text-red-500">*</span>
@@ -168,11 +208,12 @@ function SignupPage() {
                   type="email"
                   required
                   value={email}
+                  placeholder="you@example.com"
+                  className="bg-white"
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
 
-              {/* PASSWORD */}
               <div className="grid gap-1.5">
                 <Label htmlFor="password">
                   Password <span className="text-red-500">*</span>
@@ -181,94 +222,162 @@ function SignupPage() {
                   id="password"
                   type="password"
                   required
+                  minLength={8}
                   value={password}
+                  placeholder="Min. 8 characters"
+                  className="bg-white"
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
 
-              {/* PROFILE IMAGE */}
               <div className="grid gap-1.5">
                 <Label htmlFor="profileImage">Profile Image</Label>
                 <Input
                   id="profileImage"
                   type="file"
                   accept="image/*"
-                  onChange={(e) => setProfileImage(e.target.files[0])}
+                  className="bg-white"
+                  onChange={(e) => setProfileImage(e.target.files?.[0] || null)}
                 />
               </div>
 
               {role === "FARMER" && (
                 <>
-                  <Input
-                    required
-                    placeholder="Location *"
-                    value={locationField}
-                    onChange={(e) => setLocationField(e.target.value)}
-                  />
-                  <Input
-                    required
-                    placeholder="Land Size *"
-                    value={landSize}
-                    onChange={(e) => setLandSize(e.target.value)}
-                  />
-                  <Input
-                    required
-                    placeholder="Crops *"
-                    value={crops}
-                    onChange={(e) => setCrops(e.target.value)}
-                  />
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="location">
+                      Location <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="location"
+                      required
+                      placeholder="Village / District"
+                      value={locationField}
+                      className="bg-white"
+                      onChange={(e) => setLocationField(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="landSize">
+                      Land Size <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="landSize"
+                      required
+                      placeholder="e.g. 5 acres"
+                      value={landSize}
+                      className="bg-white"
+                      onChange={(e) => setLandSize(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="crops">
+                      Crops <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="crops"
+                      required
+                      placeholder="e.g. Rice, Tomato"
+                      value={crops}
+                      className="bg-white"
+                      onChange={(e) => setCrops(e.target.value)}
+                    />
+                  </div>
                 </>
               )}
 
               {role === "CUSTOMER" && (
                 <>
-                  <Input
-                    required
-                    placeholder="Address *"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                  />
-                  <Input
-                    required
-                    placeholder="Phone *"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="address">
+                      Address <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="address"
+                      required
+                      placeholder="Delivery address"
+                      value={address}
+                      className="bg-white"
+                      onChange={(e) => setAddress(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="phone">
+                      Phone <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="phone"
+                      required
+                      type="tel"
+                      placeholder="Phone number"
+                      value={phone}
+                      className="bg-white"
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </div>
                 </>
               )}
 
               {role === "AGRI_EXPERT" && (
                 <>
-                  <Input
-                    placeholder="Qualification *"
-                    value={qualification}
-                    onChange={(e) => setQualification(e.target.value)}
-                  />
-                  <Input
-                    type="number"
-                    placeholder="Experience *"
-                    value={experience}
-                    onChange={(e) => setExperience(e.target.value)}
-                  />
-                  <Input
-                    placeholder="Specialization *"
-                    value={specialization}
-                    onChange={(e) => setSpecialization(e.target.value)}
-                  />
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="qualification">
+                      Qualification <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="qualification"
+                      required
+                      placeholder="e.g. B.Sc Agriculture"
+                      value={qualification}
+                      className="bg-white"
+                      onChange={(e) => setQualification(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="experience">
+                      Experience (Years) <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="experience"
+                      required
+                      type="number"
+                      min="0"
+                      placeholder="e.g. 5"
+                      value={experience}
+                      className="bg-white"
+                      onChange={(e) => setExperience(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="specialization">
+                      Specialization <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="specialization"
+                      required
+                      placeholder="e.g. Crop Pathology"
+                      value={specialization}
+                      className="bg-white"
+                      onChange={(e) => setSpecialization(e.target.value)}
+                    />
+                  </div>
                 </>
               )}
+            </div>
+          </CardContent>
 
-          </div>
-        </CardContent>
-
-        <CardFooter>
-          <Button
-            className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
-            onClick={handleRegister}
-          >
-            Register
-          </Button>
-        </CardFooter>
+          <CardFooter className="mt-4">
+            <CircleButton
+              type="submit"
+              variant="primary"
+              size="md"
+              fullWidth
+              loading={isSubmitting}
+              loadingText="Creating account..."
+            >
+              Register
+            </CircleButton>
+          </CardFooter>
+        </form>
       </Card>
     </div>
   );

@@ -1,165 +1,260 @@
-import React from "react";
-import { Link } from "react-router";
-import { Button } from "@/components/ui/button";
-import { Leaf, Sun, Droplets } from "lucide-react";
+import React, { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Leaf, Sun, Droplets, Sprout } from "lucide-react";
 import Navbar from "./Navbar";
 import AboutSection from "./AboutSection";
+import HowItWorksSection from "./HowItWorksSection";
+import MarketplacePreviewSection from "./MarketplacePreviewSection";
 import ServicesSection from "./ServicesSection";
-import { motion } from "framer-motion";
+import CTASection from "./CTASection";
+import FoldText from "../components/ui/FoldText";
+import CircleButton from "@/components/ui/circle-button";
+import MicroSlats from "../components/ui/MicroSlats";
 
-const container = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren:0.
-    }
-  }
-};
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 50 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
-};
+const ROLE_OPTIONS = [
+  {
+    label: "Farmer",
+    path: "/register",
+    state: { role: "FARMER" },
+    dotClass: "bg-emerald-500",
+    ringFillClass: "bg-emerald-500",
+    tintFillClass: "bg-emerald-500/12",
+    hoverTextClass: "hover:text-emerald-800 focus-visible:text-emerald-800",
+    focusRingClass: "focus-visible:ring-emerald-500",
+  },
+  {
+    label: "Customer",
+    path: "/register",
+    state: { role: "CUSTOMER" },
+    dotClass: "bg-sky-500",
+    ringFillClass: "bg-sky-500",
+    tintFillClass: "bg-sky-500/12",
+    hoverTextClass: "hover:text-sky-800 focus-visible:text-sky-800",
+    focusRingClass: "focus-visible:ring-sky-500",
+  },
+  {
+    label: "Doctor",
+    path: "/register",
+    state: { role: "AGRI_EXPERT" },
+    dotClass: "bg-amber-500",
+    ringFillClass: "bg-amber-500",
+    tintFillClass: "bg-amber-500/12",
+    hoverTextClass: "hover:text-amber-900 focus-visible:text-amber-900",
+    focusRingClass: "focus-visible:ring-amber-500",
+  },
+];
 
 function HeroSection() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const target = document.querySelector(location.hash);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [location.hash]);
+
+  const handleLearnMore = (e) => {
+    e.preventDefault();
+    const aboutEl = document.getElementById("aboutsection");
+    if (aboutEl) {
+      aboutEl.scrollIntoView({ behavior: "smooth" });
+    } else {
+      navigate("/aboutsection");
+    }
+  };
+
   return (
     <div className="overflow-x-hidden">
-
-      <section
-        id="home"
-        className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-linear-to-b from-green-50 to-emerald-100"
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:px-4 focus:py-2 focus:rounded-full focus:bg-emerald-700 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
       >
-        <div className="absolute top-0 left-0 w-full z-50">
-          <Navbar />
-        </div>
+        Skip to main content
+      </a>
 
-        {/* Background blobs — slow floating */}
-        <motion.div
-          className="absolute inset-0 opacity-5"
-          animate={{ y: [0, -20, 0] }}
-          transition={{ duration: 12, repeat: Infinity }}
+      <Navbar />
+
+      <main id="main-content">
+        <section
+          id="home"
+          className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-12 bg-linear-to-b from-emerald-100/80 via-green-50 to-emerald-50"
         >
-          <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-primary blur-3xl" />
-          <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-leaf-green blur-3xl" />
-        </motion.div>
-
-        {/* Floating Icons */}
-        <motion.div
-          className="absolute top-32 left-[15%] opacity-20"
-          animate={{ y: [0, -15, 0] }}
-          transition={{ duration: 6, repeat: Infinity }}
-        >
-          <Leaf className="w-16 h-16 text-primary" />
-        </motion.div>
-
-        <motion.div
-          className="absolute top-48 right-[20%] opacity-20"
-          animate={{ y: [0, -18, 0] }}
-          transition={{ duration: 7, repeat: Infinity }}
-        >
-          <Sun className="w-12 h-12 text-wheat-gold" />
-        </motion.div>
-
-        <motion.div
-          className="absolute bottom-32 left-[25%] opacity-20"
-          animate={{ y: [0, -12, 0] }}
-          transition={{ duration: 8, repeat: Infinity }}
-        >
-          <Droplets className="w-10 h-10 text-sky-blue" />
-        </motion.div>
-
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div
-            variants={container}
-            initial="hidden"
-            animate="show"
-            className="max-w-4xl mx-auto text-center"
+          {/* Ambient MicroSlats Field Background */}
+          <div
+            className="absolute inset-0 z-0 pointer-events-none opacity-35"
+            aria-hidden="true"
           >
+            <MicroSlats
+              preset="swell"
+              color="#6ee7b7"
+              glintColor="#10b981"
+              backgroundColor="transparent"
+              slatWidth={3}
+              slatHeight={18}
+              gap={7}
+              roundness={1}
+              scale={1.8}
+              speed={0.38}
+              stretch={0.18}
+              glint={0.35}
+              contrast={0.95}
+              fog={0.68}
+              interactive
+              cursorStrength={1.25}
+              cursorSize={65}
+              swirl={0.25}
+              trail={1.3}
+              lean={0.35}
+              intro
+              introDuration={1.2}
+            />
+          </div>
 
-            {/* Badge */}
-            <motion.div
-              variants={fadeUp}
-              whileHover={{ scale: 1.05 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/60 border border-primary/20 mb-6"
-            >
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span className="text-sm font-medium text-muted-foreground">
-                Empowering Farmers Across India
-              </span>
-            </motion.div>
+          {/* Background blobs */}
+          <div className="absolute inset-0 opacity-10 pointer-events-none" aria-hidden="true">
+            <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-primary blur-3xl" />
+            <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-leaf-green blur-3xl" />
+          </div>
 
-            {/* Heading */}
-            <motion.h1
-              variants={fadeUp}
-              className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6"
-            >
-              Start Farming <span className="text-gradient">Smarter</span>
-              <br />
-              Today
-            </motion.h1>
+          {/* Decorative Icons */}
+          <div className="absolute top-32 left-[15%] opacity-20 pointer-events-none" aria-hidden="true">
+            <Leaf className="w-16 h-16 text-primary" />
+          </div>
 
-            {/* Subtext */}
-            <motion.p
-              variants={fadeUp}
-              className="font-body text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
-            >
-              Connect with agricultural experts, access quality seeds, transport
-              your harvest, and grow your farming business with our
-              comprehensive platform.
-            </motion.p>
+          <div className="absolute top-48 right-[20%] opacity-20 pointer-events-none" aria-hidden="true">
+            <Sun className="w-12 h-12 text-wheat-gold" />
+          </div>
 
-            {/* CTA */}
-            <motion.div
-              variants={fadeUp}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-            >
-              <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.96 }}>
-                <Link
-                  to="/loginselection"
-                  className="px-6 py-3 bg-green-700 hover:bg-green-800 text-white text-lg font-semibold rounded-xl shadow-md transition-all inline-block"
-                >
-                  🌱 Start Farming Smarter
-                </Link>
-              </motion.div>
+          <div className="absolute bottom-32 left-[25%] opacity-20 pointer-events-none" aria-hidden="true">
+            <Droplets className="w-10 h-10 text-sky-blue" />
+          </div>
 
-              <motion.div whileHover={{ scale: 1.05 }}>
-                <Button variant="outline" size="lg">
-                  Learn More
-                </Button>
-              </motion.div>
-            </motion.div>
-
-            {/* Roles */}
-            <motion.div variants={fadeUp} className="mt-8">
-              <p className="text-sm text-muted-foreground mb-4">Join as</p>
-
-              <div className="flex flex-wrap justify-center gap-4">
-                {["Farmer", "Customer", "Doctor", "Admin"].map((role, i) => (
-                  <motion.span
-                    key={role}
-                    initial={{ opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.6 + i * 0.1 }}
-                    whileHover={{ scale: 1.1, y: -3 }}
-                    className="px-4 py-2 rounded-full bg-card border border-border text-sm font-medium cursor-pointer hover:border-primary hover:text-primary"
-                  >
-                    {role}
-                  </motion.span>
-                ))}
+          <div className="container mx-auto px-6 md:px-16 relative z-10">
+            <div className="max-w-4xl mx-auto text-center">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 border-2 border-emerald-500 shadow-xs mb-6">
+                <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                <span className="text-xs sm:text-sm font-semibold">
+                  Empowering Farmers Across India
+                </span>
               </div>
-            </motion.div>
 
-          </motion.div>
-        </div>
-      </section>
+              {/* Heading */}
+              <h1 className="text-green-950 mb-6">
+                <FoldText
+                  text={"Start Farming Smarter\nToday"}
+                  foldStyle="paper"
+                  splitBy="char"
+                  hinge="top"
+                  trigger="mount"
+                  foldAngle={92}
+                  duration={0.65}
+                  stagger={0.045}
+                  staggerFrom="start"
+                  ease="power3.out"
+                  hoverRefold={true}
+                  refoldRadius={140}
+                  refoldAngle={45}
+                  perspective={700}
+                  creaseShading={0.55}
+                  fontSize="clamp(2.5rem, 6.5vw, 4.5rem)"
+                  fontWeight={800}
+                  color="#064e3b"
+                  style={{ lineHeight: 1.08, letterSpacing: "-0.03em" }}
+                />
+              </h1>
 
-      <section id="aboutsection">
+              {/* Subtext */}
+              <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed text-pretty">
+                Get trusted crop advice from agricultural experts, buy quality
+                seeds, and sell your fresh harvest directly to buyers at fair
+                prices.
+              </p>
+
+              {/* CTA */}
+              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <CircleButton
+                  to="/loginSelection"
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Sprout className="w-3.5 h-3.5" aria-hidden="true" />}
+                >
+                  Start Farming Smarter
+                </CircleButton>
+
+                <CircleButton
+                  href="#aboutsection"
+                  onClick={handleLearnMore}
+                  variant="outline"
+                  size="sm"
+                >
+                  Learn More
+                </CircleButton>
+              </div>
+
+              {/* Roles */}
+              <div className="mt-7">
+                <p className="text-xs text-gray-500 font-medium mb-2.5">Join as</p>
+
+                <div className="flex flex-wrap justify-center gap-2.5">
+                  {ROLE_OPTIONS.map((role) => (
+                    <button
+                      type="button"
+                      key={role.label}
+                      onClick={() => navigate(role.path, { state: role.state })}
+                      className={`group relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-xs font-medium text-gray-700 cursor-pointer shadow-xs transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${role.hoverTextClass} ${role.focusRingClass}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-full border-[1.5px] border-gray-200"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="hero-outline-ring pointer-events-none absolute inset-0 rounded-full overflow-hidden"
+                      >
+                        <span
+                          className={`hero-circle-wave pointer-events-none absolute left-3 top-1/2 w-[230%] aspect-square rounded-full ${role.ringFillClass}`}
+                        />
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[1.5px] rounded-full overflow-hidden"
+                      >
+                        <span
+                          className={`hero-circle-wave pointer-events-none absolute left-3 top-1/2 w-[230%] aspect-square rounded-full ${role.tintFillClass}`}
+                        />
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`relative z-10 w-2 h-2 rounded-full transition-transform duration-300 motion-reduce:transition-none group-hover:scale-110 ${role.dotClass}`}
+                      />
+                      <span className="relative z-10">{role.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-b from-transparent to-white"
+          />
+        </section>
+
         <AboutSection />
-      </section>
 
-      <section id="servicesSection">
+        <HowItWorksSection />
+
+        <MarketplacePreviewSection />
+
         <ServicesSection />
-      </section>
+
+        <CTASection />
+      </main>
     </div>
   );
 }

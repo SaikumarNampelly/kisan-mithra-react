@@ -11,51 +11,61 @@ import { Skeleton } from "@/components/ui/skeleton";
 const MyActivity = () => {
   const [vegetables, setVegetables] = useState([]);
   const [purchases, setPurchases] = useState([]);
-  const [currentUserId, setCurrentUserId] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const account = new Account(appwriteClient);
-  const tablesDB = new AppwriteTablesDB();
+  useEffect(() => {
+    let cancelled = false;
+    const account = new Account(appwriteClient);
+    const tablesDB = new AppwriteTablesDB();
 
-useEffect(() => {
-  fetchData();
-}, []);
+    const fetchData = async () => {
+      try {
+        const user = await account.get();
+        if (!user?.$id) return;
 
+        // Note: vegetables schema does not include a farmerId column in Appwrite,
+        // so list vegetables cleanly without an invalid Query.equal("farmerId", ...).
+        const [vegResult, purchaseResult] = await Promise.allSettled([
+          tablesDB.listRows(APPWRITE_VEGETABLES_TABLE_ID),
+          tablesDB.listRows(APPWRITE_PURCHASES_TABLE_ID, [
+            Query.equal("userId", user.$id),
+            Query.notEqual("status", "cart"),
+          ]),
+        ]);
 
-  const fetchData = async () => {
-    try {
-      const user = await account.get();
-      setCurrentUserId(user.$id);
+        if (!cancelled) {
+          if (vegResult.status === "fulfilled") {
+            const rows = vegResult.value?.rows || [];
+            setVegetables(
+              rows.some((r) => r.farmerId)
+                ? rows.filter((r) => r.farmerId === user.$id)
+                : rows
+            );
+          }
 
-      if (!user || !user.$id) {
-        console.error("User not found");
-        return;
+          if (purchaseResult.status === "fulfilled") {
+            setPurchases(
+              (purchaseResult.value?.rows || []).filter(
+                (p) => p.status !== "cancelled"
+              )
+            );
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load activity", err);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
+    };
 
-      console.log("User ID:", user.$id);
-
-      const vegRes = await tablesDB.listRows(APPWRITE_VEGETABLES_TABLE_ID, [
-        Query.equal("farmerId", user.$id),
-      ]);
-
-      const purchaseRes = await tablesDB.listRows(APPWRITE_PURCHASES_TABLE_ID, [
-        Query.equal("userId", user.$id),
-        Query.notEqual("status", "cart"),
-      ]);
-
-      console.log("Purchases fetched:", purchaseRes.rows);
-
-      setVegetables(vegRes.rows || []);
-      setPurchases(purchaseRes.rows || []);
-    } catch (err) {
-      console.error("Failed to load activity", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    fetchData();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const activeVegetables = vegetables.filter(
-    (item) => item.status === "active"
+    (item) => item.status === "available" || item.status === "active"
   );
 
   const soldVegetables = vegetables.filter((item) => item.status === "sold");
@@ -70,7 +80,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-10">
+    <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-10">
       <h2 className="text-2xl font-bold text-emerald-700 text-center">
         My Activity
       </h2>
@@ -102,7 +112,6 @@ useEffect(() => {
   );
 };
 
-/* VEGETABLE TABLE */
 function VegTable({ data, emptyText }) {
   return (
     <div className="bg-white rounded-2xl shadow border overflow-hidden">
@@ -135,7 +144,11 @@ function VegTable({ data, emptyText }) {
                   <td className="px-6 py-4">
                     {new Date(item.$createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-6 py-4 text-center">{item.status}</td>
+                  <td className="px-6 py-4 text-center">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                      {item.status}
+                    </span>
+                  </td>
                 </tr>
               ))
             )}
@@ -146,7 +159,6 @@ function VegTable({ data, emptyText }) {
   );
 }
 
-/* PURCHASE TABLE */
 function PurchaseTable({ data, emptyText }) {
   return (
     <div className="bg-white rounded-2xl shadow border overflow-hidden">
@@ -169,19 +181,32 @@ function PurchaseTable({ data, emptyText }) {
                 </td>
               </tr>
             ) : (
-              data.map((item) => (
-                <tr key={item.$id}>
-                  <td className="px-6 py-4">{item.productName}</td>
-                  <td className="px-6 py-4">{item.productType}</td>
-                  <td className="px-6 py-4">
-                    {item.quantity} {item.unit}
-                  </td>
-                  <td className="px-6 py-4">₹{item.totalPrice}</td>
-                  <td className="px-6 py-4 text-center">
-                    {item.paymentStatus}
-                  </td>
-                </tr>
-              ))
+              data.map((item) => {
+                const paid =
+                  item.paymentStatus === "paid" ||
+                  item.paymentStatus === "success";
+                return (
+                  <tr key={item.$id}>
+                    <td className="px-6 py-4">{item.productName}</td>
+                    <td className="px-6 py-4 capitalize">{item.productType}</td>
+                    <td className="px-6 py-4">
+                      {item.quantity} {item.unit}
+                    </td>
+                    <td className="px-6 py-4">₹{item.totalPrice}</td>
+                    <td className="px-6 py-4 text-center">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                          paid
+                            ? "bg-green-100 text-green-700"
+                            : "bg-amber-100 text-amber-700"
+                        }`}
+                      >
+                        {item.paymentStatus || "pending"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

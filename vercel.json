@@ -1,4 +1,10 @@
 {
-    "name": "kisan-mitra",
-    "framework": "vite"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

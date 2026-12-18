@@ -6,25 +6,26 @@ const VegetableCard = ({ vegetable, onAddToCart, onBuyNow }) => {
 
   return (
     <div className="group rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-lg flex flex-col">
-      {vegetable.imageId && (
+      {vegetable.imageId && APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID && (
         <div className="mb-3">
           <img
             src={AppwriteStorage.getFileView(
               APPWRITE_KISAN_MITRA_IMAGES_BUCKET_ID,
               vegetable.imageId
             )}
-            alt={vegetable.vegetableNameName}
+            alt={vegetable.vegetableName}
             className="h-40 w-full object-cover rounded-lg border"
           />
         </div>
       )}
+
       {/* Header */}
       <div className="mb-3">
         <h2 className="text-lg font-semibold text-gray-800">
           {vegetable.vegetableName}
         </h2>
         <p className="text-sm text-gray-500">
-          {vegetable.category} • {vegetable.location}
+          {[vegetable.category, vegetable.location].filter(Boolean).join(" • ")}
         </p>
       </div>
 
@@ -73,7 +74,7 @@ const VegetableCard = ({ vegetable, onAddToCart, onBuyNow }) => {
           onClick={() => onAddToCart(vegetable)}
           className="w-1/2 bg-green-100 text-green-700 font-semibold py-2 rounded-lg hover:bg-green-200 transition"
         >
-          Add to Cart🛒
+          Add to Cart 🛒
         </button>
 
         <button

@@ -1,114 +1,113 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Users, Sprout, Award, MapPin, ArrowRight } from "lucide-react";
+import FoldText from "../components/ui/FoldText";
+import CircleButton from "@/components/ui/circle-button";
 
-const container = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.18
-    }
-  }
-};
-
-const fadeLeft = {
-  hidden: { opacity: 0, x: -50 },
-  show: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.7, ease: "easeOut" }
-  }
-};
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" }
-  }
-};
+const STATS = [
+  { value: "10,000+", label: "Active Farmers", icon: Users },
+  { value: "500+", label: "Crop Varieties", icon: Sprout },
+  { value: "95%", label: "Success Rate", icon: Award },
+  { value: "50+", label: "Districts Covered", icon: MapPin },
+];
 
 const AboutSection = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleExploreServices = () => {
+    if (location.pathname === "/" || location.pathname === "/herosection") {
+      const servicesEl = document.getElementById("servicesSection");
+      if (servicesEl) {
+        servicesEl.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    navigate("/servicesSection");
+  };
+
   return (
     <section
       id="aboutsection"
-      className="min-h-screen scroll-mt-24 bg-green-50 px-6 py-16 flex items-center overflow-hidden"
+      className="scroll-mt-24 bg-white py-20 px-6 md:px-16 overflow-hidden"
     >
-      <motion.div
-        className="max-w-6xl mx-auto w-full"
-        variants={container}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.25 }}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-
+      <div className="max-w-6xl mx-auto w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* LEFT CONTENT */}
-          <motion.div variants={fadeLeft}>
+          <div className="lg:col-span-6 text-center lg:text-left">
+            <span className="inline-block bg-emerald-100 text-emerald-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+              About Us
+            </span>
 
-            <motion.div
-              whileHover={{ scale: 1.06 }}
-              className="flex justify-center lg:justify-start mb-20"
+            <h2 className="text-3xl md:text-5xl font-bold text-green-950 mb-5">
+              <FoldText
+                text={"Transforming Agriculture\nTogether"}
+                foldStyle="paper"
+                splitBy="word"
+                hinge="top"
+                trigger="scroll"
+                foldAngle={92}
+                duration={0.65}
+                stagger={0.055}
+                ease="power3.out"
+                hoverRefold={true}
+                refoldRadius={130}
+                refoldAngle={40}
+                perspective={700}
+                creaseShading={0.5}
+                fontSize="inherit"
+                fontWeight="inherit"
+                color="currentColor"
+                style={{ lineHeight: 1.12, letterSpacing: "-0.025em" }}
+              />
+            </h2>
+
+            <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-4">
+              Kisan Mitra brings agricultural experts, trusted seed suppliers, and
+              direct vegetable buyers together on one simple platform built for
+              farmers.
+            </p>
+
+            <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-8">
+              From picking the right seeds and protecting your crops to selling
+              your fresh harvest with clear digital records, every tool supports
+              your farm.
+            </p>
+
+            <CircleButton
+              onClick={handleExploreServices}
+              variant="primary"
+              size="sm"
+              rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
             >
-              <span className="inline-block bg-green-100 text-green-700 text-2xl font-serif font-bold px-6 py-4 rounded-full shadow-sm">
-                About Us
-              </span>
-            </motion.div>
-
-            <motion.h2
-              variants={fadeUp}
-              className="text-3xl md:text-4xl font-bold text-green-900 leading-tight mb-6"
-            >
-              Transforming Agriculture <br />
-              <span className="text-green-700">Together</span>
-            </motion.h2>
-
-            <motion.p variants={fadeUp} className="text-gray-600 mb-4">
-              Kisan Mitra is a comprehensive agricultural platform dedicated to
-              empowering farmers with technology, knowledge, and resources.
-            </motion.p>
-
-            <motion.p variants={fadeUp} className="text-gray-600 mb-6">
-              We connect farmers with experts, customers, and essential services —
-              from seed selection to harvest transportation.
-            </motion.p>
-
-            <motion.button
-              variants={fadeUp}
-              whileHover={{ scale: 1.07, y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-green-700 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-800 transition shadow-md"
-            >
-              Learn Our Story
-            </motion.button>
-
-          </motion.div>
+              Explore Our Services
+            </CircleButton>
+          </div>
 
           {/* RIGHT STATS */}
-          <motion.div
-            variants={container}
-            className="grid grid-cols-2 gap-6"
-          >
-            {[
-              ["10,000+", "Active Farmers"],
-              ["500+", "Crop Varieties"],
-              ["95%", "Success Rate"],
-              ["50+", "Districts Covered"],
-            ].map(([value, label]) => (
-              <motion.div
-                key={label}
-                variants={fadeUp}
-                whileHover={{ y: -6, scale: 1.04 }}
-                className="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-lg transition"
-              >
-                <h3 className="text-2xl font-bold text-green-900">{value}</h3>
-                <p className="text-gray-500 text-sm mt-2">{label}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-
+          <div className="lg:col-span-6 grid grid-cols-2 gap-5">
+            {STATS.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <div
+                  key={stat.label}
+                  className="bg-linear-to-br from-green-50/80 via-white to-emerald-50/70 border border-emerald-200 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-shadow flex flex-col items-center"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-green-950 tabular-nums">
+                    {stat.value}
+                  </h3>
+                  <p className="text-gray-600 text-sm font-medium mt-1">
+                    {stat.label}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

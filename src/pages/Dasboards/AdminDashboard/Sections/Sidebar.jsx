@@ -13,7 +13,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
   return (
     <aside
       className="
-        h-full w-75
+        h-full w-full
         bg-linear-to-b from-emerald-900 via-emerald-800 to-emerald-700
         text-white
         flex flex-col
@@ -32,7 +32,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           pb-4
         "
       >
-        🛠Admin Panel
+        🛠️ Admin Panel
       </h2>
 
       {/* Menu */}
@@ -52,23 +52,15 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
                 transition-all duration-200
                 ${
                   isActive
-                    ? `
-                      bg-white text-emerald-900
-                      shadow-md
-                    `
-                    : `
-                      text-emerald-100
-                      hover:bg-emerald-700
-                      hover:text-white
-                    `
+                    ? "bg-white text-emerald-900 shadow-md"
+                    : "text-emerald-100 hover:bg-emerald-700 hover:text-white"
                 }
               `}
             >
               {item.name}
 
-              {/* Active Accent Bar */}
               {isActive && (
-                <span className="absolute left-0 top-0 h-full w-1 bg-white rounded-r-md" />
+                <span className="absolute left-0 top-0 h-full w-1 bg-emerald-500 rounded-r-md" />
               )}
             </button>
           );

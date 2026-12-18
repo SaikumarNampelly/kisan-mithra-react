@@ -1,7 +1,6 @@
 import Spinner from "@/components/ui/spinner";
 import AppwriteTablesDB from "@/src/Appwrite/TableDB.services";
 import ScheduledCard from "@/src/components/ScheduledCard";
-// import Chat from "@/src/pages/Dashboards/DoctorDashboard/Sections/Chat";
 import Chat from "./Chat";
 
 import { APPWRITE_APPOINTMENTS_TABLE_ID } from "@/src/Utils/Appwrite/constants";
@@ -15,10 +14,15 @@ const MyAppointments = () => {
   const [activeChatUserId, setActiveChatUserId] = useState(null);
 
   const currentUser = useAuthStore((state) => state.currentUser);
-  const appwriteTablesDB = new AppwriteTablesDB();
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    const appwriteTablesDB = new AppwriteTablesDB();
 
     const fetchAppointments = async () => {
       try {
@@ -27,18 +31,23 @@ const MyAppointments = () => {
           [
             Query.equal("doctorId", currentUser.$id),
             Query.equal("status", "accepted"),
-          ],
+          ]
         );
 
-        setAppointments(result.rows);
+        if (!cancelled) {
+          setAppointments(result.rows || []);
+        }
       } catch (error) {
         console.error("listRows error", error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchAppointments();
+    return () => {
+      cancelled = true;
+    };
   }, [currentUser]);
 
   return (
@@ -59,24 +68,25 @@ const MyAppointments = () => {
         appointments.map((appointment) => (
           <ScheduledCard
             key={appointment.$id}
-            farmerId={appointment.farmerId}
             farmerName={appointment.farmerName}
+            participantLabel="👨‍🌾"
             issue={appointment.issue}
             appointmentDate={appointment.appointmentDate}
             imageIds={appointment.imageIds}
-              audioId={appointment.audioId} 
+            audioId={appointment.audioId}
             onChat={() => setActiveChatUserId(appointment.farmerId)}
           />
         ))
       )}
 
-      {/* 💬 CHAT POPUP */}
+      {/* CHAT POPUP */}
       {activeChatUserId && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex items-center justify-center">
-          <div className="bg-white w-full max-w-lg rounded-xl shadow-lg relative">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-lg rounded-xl shadow-lg relative pt-8">
             <button
+              aria-label="Close chat"
               onClick={() => setActiveChatUserId(null)}
-              className="absolute top-2 right-2 text-gray-500 hover:text-black"
+              className="absolute top-2 right-3 text-gray-500 hover:text-black text-lg font-semibold"
             >
               ✕
             </button>
