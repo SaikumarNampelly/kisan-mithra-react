@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import AppwriteAccount from "../Appwrite/Account.Services";
 import useAuthStore from "@/store/authStore";
 import Spinner from "@/components/ui/spinner";
-import { getDashboardPathForRole } from "../Utils/roleRoutes";
+import { getDashboardPathForRole, getUserRole } from "../Utils/roleRoutes";
 
 function PublicRoute({ children }) {
   const [user, setUser] = useState(null);
@@ -50,7 +50,7 @@ function PublicRoute({ children }) {
   }
 
   if (user) {
-    const role = user?.prefs?.role;
+    const role = getUserRole(user);
     return <Navigate to={getDashboardPathForRole(role)} replace />;
   }
 

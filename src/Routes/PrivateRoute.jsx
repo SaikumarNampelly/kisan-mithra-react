@@ -1,9 +1,11 @@
 import { useEffect } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import useAuthStore from "@/store/authStore";
 import AppwriteAccount from "../Appwrite/Account.Services";
+import { getUserRole, normalizeRole } from "../Utils/roleRoutes";
 
-function PrivateRoute({ children, allowedRoles }) {
+function PrivateRoute({ children, allowedRoles, redirectTo = "/login", fallback }) {
+  const location = useLocation();
   const currentUser = useAuthStore((s) => s.currentUser);
   const setCurrentUser = useAuthStore((s) => s.setCurrentUser);
   const logout = useAuthStore((s) => s.logout);
@@ -34,13 +36,35 @@ function PrivateRoute({ children, allowedRoles }) {
   }, [userId, setCurrentUser, logout]);
 
   if (!currentUser) {
-    return <Navigate to="/login" replace />;
+    if (fallback) {
+      return fallback;
+    }
+
+    return (
+      <Navigate
+        to={redirectTo}
+        state={{ from: location.pathname }}
+        replace
+      />
+    );
   }
 
-  const userRole = currentUser?.prefs?.role;
+  const userRole = getUserRole(currentUser);
+  const normalizedAllowed = allowedRoles?.map((role) => normalizeRole(role));
 
-  if (allowedRoles && !allowedRoles.includes(userRole)) {
-    return <Navigate to="/" replace />;
+  if (normalizedAllowed && !normalizedAllowed.includes(userRole)) {
+    if (fallback) {
+      return fallback;
+    }
+
+    const unauthorizedTarget = redirectTo !== "/login" ? redirectTo : "/";
+    return (
+      <Navigate
+        to={unauthorizedTarget}
+        state={{ from: location.pathname, unauthorizedRole: userRole }}
+        replace
+      />
+    );
   }
 
   return children;

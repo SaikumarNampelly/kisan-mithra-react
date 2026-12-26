@@ -126,9 +126,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground antialiased;
   }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   a[href] {
@@ -189,6 +191,133 @@
   opacity: 1;
 }
 
+.footer-section-line {
+  transform: scaleX(0.72);
+  transform-origin: left center;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+    background-color 340ms ease 40ms;
+}
+
+.group\/section:hover .footer-section-line,
+.group\/section:focus-within .footer-section-line {
+  transform: scaleX(1);
+  background-color: rgb(110 231 183 / 0.95);
+}
+
+.footer-link-marker {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.625rem;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: rgb(110 231 183);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    opacity 220ms ease 0ms;
+}
+
+.footer-link-text {
+  display: inline-block;
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    color 300ms ease 0ms;
+}
+
+.footer-nav-link:hover .footer-link-marker,
+.footer-nav-link:focus-visible .footer-link-marker {
+  opacity: 1;
+  transform: translateY(-50%) scaleX(1);
+  transition-delay: 75ms;
+}
+
+.footer-nav-link:hover .footer-link-text,
+.footer-nav-link:focus-visible .footer-link-text {
+  transform: translateX(0.875rem);
+  color: #ffffff;
+  transition-delay: 45ms;
+}
+
+.footer-contact-icon {
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    color 300ms ease 0ms;
+}
+
+.footer-contact-text {
+  display: inline-block;
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    color 320ms ease 0ms;
+}
+
+.footer-contact-link:hover .footer-contact-icon,
+.footer-contact-link:focus-visible .footer-contact-icon {
+  transform: scale(1.14);
+  color: rgb(167 243 208);
+  transition-delay: 35ms;
+}
+
+.footer-contact-link:hover .footer-contact-text,
+.footer-contact-link:focus-visible .footer-contact-text {
+  transform: translateX(4px);
+  color: #ffffff;
+  transition-delay: 60ms;
+}
+
+.footer-pill {
+  transition:
+    background-color 320ms ease 0ms,
+    border-color 320ms ease 0ms,
+    color 320ms ease 0ms,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+}
+
+.footer-pill-dot {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+}
+
+.footer-pill:hover,
+.footer-pill:focus-visible {
+  transform: translateY(-2px);
+  transition-delay: 35ms;
+}
+
+.footer-pill:hover .footer-pill-dot,
+.footer-pill:focus-visible .footer-pill-dot {
+  transform: scale(1.3);
+  transition-delay: 75ms;
+}
+
+.footer-back-top {
+  transition:
+    background-color 320ms ease 0ms,
+    border-color 320ms ease 0ms,
+    color 320ms ease 0ms,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+}
+
+.footer-back-top-icon {
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+}
+
+.footer-back-top:hover,
+.footer-back-top:focus-visible {
+  transform: translateY(-2px);
+  transition-delay: 30ms;
+}
+
+.footer-back-top:hover .footer-back-top-icon,
+.footer-back-top:focus-visible .footer-back-top-icon {
+  transform: translateY(-2px);
+  transition-delay: 65ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-circle-wave {
     transform: translate(-50%, -50%) scale(1);
@@ -198,6 +327,27 @@
   .nav-active-glide,
   .nav-link-line {
     transition: opacity 0.15s ease;
+  }
+
+  .footer-section-line {
+    transform: scaleX(1);
+    transition: background-color 0.15s ease;
+  }
+
+  .footer-link-marker {
+    display: none;
+  }
+
+  .footer-link-text,
+  .footer-contact-icon,
+  .footer-contact-text,
+  .footer-pill,
+  .footer-pill-dot,
+  .footer-back-top,
+  .footer-back-top-icon {
+    transform: none !important;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+    transition-delay: 0ms !important;
   }
 }
 

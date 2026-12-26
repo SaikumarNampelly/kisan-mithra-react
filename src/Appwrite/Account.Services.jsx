@@ -51,12 +51,6 @@ class AppwriteAccount {
   // Login
   async createAppwriteEmailPasswordSession(email, password) {
     try {
-      try {
-        await this.account.deleteSession({ sessionId: "current" });
-      } catch {
-        // Ignore if no session exists
-      }
-
       return await this.account.createEmailPasswordSession({ email, password });
     } catch (error) {
       console.error(error);

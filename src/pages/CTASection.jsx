@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ArrowRight } from "lucide-react";
 import useAuthStore from "@/store/authStore";
-import { getDashboardPathForRole } from "../Utils/roleRoutes";
+import { getDashboardPathForRole, getUserRole } from "../Utils/roleRoutes";
 import FoldText from "../components/ui/FoldText";
 import CircleButton from "@/components/ui/circle-button";
 
@@ -27,7 +27,7 @@ const FAQS = [
 const CTASection = () => {
   const [openIndex, setOpenIndex] = useState(0);
   const currentUser = useAuthStore((s) => s.currentUser);
-  const dashboardPath = getDashboardPathForRole(currentUser?.prefs?.role);
+  const dashboardPath = getDashboardPathForRole(getUserRole(currentUser));
 
   return (
     <section

@@ -10,6 +10,7 @@ import CustomerDashboard from "./pages/Dasboards/CustomerDashboard/CustomerDashb
 import DoctorDashboard from "./pages/Dasboards/DoctorDashboard/DoctorDashboard";
 import FarmerDashboard from "./pages/Dasboards/FarmerDashboard/FarmerDashboard";
 import AdminDashboard from "./pages/Dasboards/AdminDashboard/AdminDashboard";
+import AdminLoginPage from "./pages/AdminLoginPage";
 import Herosection from "./pages/Herosection";
 import PrivateRoute from "./Routes/PrivateRoute";
 import MarketplaceRedirect from "./Routes/MarketplaceRedirect";
@@ -72,10 +73,18 @@ const router = createBrowserRouter([
   {
     path: "/admin",
     element: (
-      <PrivateRoute allowedRoles={["ADMIN"]}>
+      <PrivateRoute allowedRoles={["ADMIN"]} fallback={<AdminLoginPage />}>
         <AdminDashboard />
       </PrivateRoute>
     ),
+  },
+  {
+    path: "/admin/login",
+    element: <AdminLoginPage />,
+  },
+  {
+    path: "/admin-login",
+    element: <AdminLoginPage />,
   },
   {
     path: "/herosection",
@@ -108,6 +117,12 @@ const router = createBrowserRouter([
   {
     path: "/buy-seeds",
     element: <MarketplaceRedirect targetRole="FARMER" initialTab="BuySeeds" />,
+  },
+  {
+    path: "/buy-pesticides",
+    element: (
+      <MarketplaceRedirect targetRole="FARMER" initialTab="BuyPesticides" />
+    ),
   },
   {
     path: "/buy-vegetables",

@@ -16,7 +16,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import useAuthStore from "@/store/authStore";
-import { getDashboardPathForRole } from "../Utils/roleRoutes";
+import { getDashboardPathForRole, getUserRole } from "../Utils/roleRoutes";
 import CircleButton from "@/components/ui/circle-button";
 
 const NAV_ITEMS = [
@@ -174,7 +174,7 @@ const Navbar = () => {
   const isHomeActive = activeKey === "#home";
   const isItemActive = (item) => activeKey === item.hash;
 
-  const dashboardPath = getDashboardPathForRole(currentUser?.prefs?.role);
+  const dashboardPath = getDashboardPathForRole(getUserRole(currentUser));
 
   return (
     <header className="fixed top-3 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none">
@@ -283,7 +283,9 @@ const Navbar = () => {
                   >
                     <DropdownMenuItem
                       className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50 flex items-center gap-2"
-                      onClick={() => navigate("/login")}
+                      onClick={() =>
+                        navigate("/login", { state: { role: "FARMER" } })
+                      }
                     >
                       <Sprout className="w-4 h-4 text-emerald-700" aria-hidden="true" />
                       <span>Farmer Login</span>
@@ -291,7 +293,9 @@ const Navbar = () => {
 
                     <DropdownMenuItem
                       className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50 flex items-center gap-2"
-                      onClick={() => navigate("/login")}
+                      onClick={() =>
+                        navigate("/login", { state: { role: "CUSTOMER" } })
+                      }
                     >
                       <ShoppingBasket className="w-4 h-4 text-sky-600" aria-hidden="true" />
                       <span>Customer Login</span>
@@ -299,7 +303,9 @@ const Navbar = () => {
 
                     <DropdownMenuItem
                       className="rounded-lg px-3 py-2 cursor-pointer hover:bg-green-50 flex items-center gap-2"
-                      onClick={() => navigate("/login")}
+                      onClick={() =>
+                        navigate("/login", { state: { role: "AGRI_EXPERT" } })
+                      }
                     >
                       <Stethoscope className="w-4 h-4 text-amber-600" aria-hidden="true" />
                       <span>Agri-Expert Login</span>

@@ -1,8 +1,20 @@
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import AppwriteAccount from "../Appwrite/Account.Services";
 import CircleButton from "@/components/ui/circle-button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import toast from "react-hot-toast";
+import AuthSplitLayout from "../components/auth/AuthSplitLayout";
+import PasswordInput from "../components/auth/PasswordInput";
 
 const appwriteAccount = new AppwriteAccount();
 
@@ -47,93 +59,92 @@ function ResetPassword() {
     }
   }
 
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-linear-to-b from-green-50 via-white to-emerald-100 px-4">
-      <div className="w-full max-w-md mb-4">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
-        >
-          ← Back to Home
-        </Link>
+  const securityCard = (
+    <div className="rounded-3xl bg-emerald-950/95 backdrop-blur-md border border-emerald-800/50 px-6 py-7 text-center text-white shadow-xl shadow-emerald-950/20 font-sans">
+      <div className="flex justify-center mb-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-950">
+          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+          Account Recovery
+        </span>
       </div>
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-emerald-200 p-8">
-        <h2 className="text-2xl font-bold text-center text-emerald-700 mb-2">
-          Reset Your Password 🔐
-        </h2>
-
-        <p className="text-center text-sm text-gray-500 mb-6">
-          Enter a new secure password below
-        </p>
-
-        {(!userId || !secret) && (
-          <div className="mb-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800 text-center">
-            This recovery link is missing verification parameters.{" "}
-            <Link to="/login" className="underline font-semibold">
-              Return to Login
-            </Link>
-          </div>
-        )}
-
-        <form onSubmit={handleReset} className="space-y-5">
-          <div>
-            <label
-              htmlFor="new-password"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              New Password
-            </label>
-            <input
-              id="new-password"
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              placeholder="Enter new password (min 8 chars)"
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-gray-300 
-                         focus:outline-none focus:ring-2 
-                         focus:ring-emerald-500 focus:border-emerald-500
-                         transition"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="confirm-password"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Confirm Password
-            </label>
-            <input
-              id="confirm-password"
-              type="password"
-              required
-              minLength={8}
-              value={confirmPassword}
-              placeholder="Confirm password"
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-gray-300 
-                         focus:outline-none focus:ring-2 
-                         focus:ring-emerald-500 focus:border-emerald-500
-                         transition"
-            />
-          </div>
-
-          <CircleButton
-            type="submit"
-            variant="primary"
-            size="md"
-            fullWidth
-            disabled={!userId || !secret}
-            loading={loading}
-            loadingText="Updating..."
-          >
-            Reset Password
-          </CircleButton>
-        </form>
-      </div>
+      <h2 className="text-2xl font-bold tracking-tight leading-snug text-white mb-2">
+        Secure Your Account
+      </h2>
+      <p className="text-xs sm:text-sm font-normal text-emerald-50/95 leading-relaxed">
+        Choose a strong password of at least 8 characters to safely restore
+        access to your Farmer, Customer, or Agri-Expert dashboard.
+      </p>
     </div>
+  );
+
+  return (
+    <AuthSplitLayout leftOverlay={securityCard}>
+      <Card className="w-full rounded-3xl border border-emerald-200/80 bg-white py-7 shadow-xl shadow-emerald-950/5">
+        <CardHeader className="space-y-1.5 border-b-0 pb-0">
+          <CardTitle className="text-2xl font-bold tracking-tight text-emerald-900">
+            Reset Your Password
+          </CardTitle>
+          <CardDescription className="text-xs sm:text-sm font-normal text-gray-500 leading-relaxed">
+            Enter a new secure password below
+          </CardDescription>
+        </CardHeader>
+
+        <form onSubmit={handleReset} className="flex flex-col gap-6">
+          <CardContent className="space-y-4">
+            {(!userId || !secret) && (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800 text-center">
+                This recovery link is missing verification parameters.{" "}
+                <Link to="/login" className="underline font-semibold">
+                  Return to Login
+                </Link>
+              </div>
+            )}
+
+            <div className="grid gap-1.5">
+              <Label htmlFor="new-password">New Password</Label>
+              <PasswordInput
+                id="new-password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={password}
+                placeholder="Enter new password (min 8 chars)"
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-10 rounded-xl border-gray-300 bg-white focus:border-emerald-500 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <PasswordInput
+                id="confirm-password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={confirmPassword}
+                placeholder="Confirm password"
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="h-10 rounded-xl border-gray-300 bg-white focus:border-emerald-500 focus:ring-emerald-500"
+              />
+            </div>
+          </CardContent>
+
+          <CardFooter className="border-t-0 pt-0">
+            <CircleButton
+              type="submit"
+              variant="primary"
+              size="md"
+              fullWidth
+              disabled={!userId || !secret}
+              loading={loading}
+              loadingText="Updating..."
+            >
+              Reset Password
+            </CircleButton>
+          </CardFooter>
+        </form>
+      </Card>
+    </AuthSplitLayout>
   );
 }
 
